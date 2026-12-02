@@ -1,7 +1,12 @@
-# deskhand
+<p align="center"><img src="docs/images/logo.svg" width="128" alt="deskhand logo"></p>
 
-A fast, native desktop client for [Zammad](https://zammad.org), written in Rust. Work your tickets from the desktop
-without a browser tab: views, threads, replies, notifications in the system tray.
+<h1 align="center">deskhand</h1>
+
+<p align="center">
+  <b>A fast, native desktop client for <a href="https://zammad.org">Zammad</a>, written in Rust.</b>
+</p>
+
+Work your tickets from the desktop without a browser tab: views, threads, replies, notifications in the system tray.
 
 > **Status: early development.** The HTML prototype is done (Blitz inside Slint renders real Zammad articles); the
 > first milestone is a read-only client: account, views, ticket list and thread.
