@@ -106,7 +106,7 @@ fn looks_like_time(s: &str) -> bool {
 }
 
 /// "02/12/2026 16:30" in the desktop's time zone; the raw value if it does not parse.
-fn local_time(rfc3339: &str) -> String {
+pub fn local_time(rfc3339: &str) -> String {
     match rfc3339.parse::<jiff::Timestamp>() {
         Ok(ts) => ts
             .to_zoned_datetime(jiff::tz::TimeZone::system())

@@ -1,0 +1,150 @@
+// Right pane: the ticket's thread, oldest first. A flat list of rows (one header per article, one row per painted
+// tile of its body): ListView only creates the visible rows, and each tile row asks for its pixels when created, so
+// only what is on screen gets painted.
+import { ListView, Palette } from "std-widgets.slint";
+
+export struct ThreadRow {
+    // 0: article header, 1: a tile of the article body.
+    kind: int,
+    article: int,
+    tile: int,
+    from: string,
+    when: string,
+    channel: string,
+    internal: bool,
+    blocked: int,
+    attachments: string,
+    image: image,
+    height: length,
+}
+
+export component TicketView inherits Rectangle {
+    in property <string> heading;
+    in property <[ThreadRow]> rows;
+    in property <string> status;
+    // Width the article bodies are laid out at.
+    out property <length> body-width: self.width - 32px;
+    in-out property <length> scroll-y <=> list.content-y;
+    callback need-tile(row: int);
+    callback pointer(row: int, kind: string, x: length, y: length);
+    callback copy();
+    callback select-all();
+
+    // Ctrl+C and Ctrl+A act on the thread once the agent has clicked in it.
+    keys := FocusScope {
+        key-pressed(event) => {
+            if event.modifiers.control && (event.text == "c" || event.text == "C") {
+                root.copy();
+                return accept;
+            }
+            if event.modifiers.control && (event.text == "a" || event.text == "A") {
+                root.select-all();
+                return accept;
+            }
+            reject
+        }
+    }
+
+    VerticalLayout {
+        Rectangle {
+            height: 44px;
+            background: Palette.alternate-background;
+
+            Text {
+                x: 16px;
+                text: root.heading;
+                font-size: 16px;
+                font-weight: 600;
+                overflow: elide;
+                width: parent.width - 32px;
+                vertical-alignment: center;
+            }
+        }
+
+        if root.status != "": Rectangle {
+            Text {
+                text: root.status;
+                color: #808080;
+            }
+        }
+
+        list := ListView {
+            for row[i] in root.rows: Rectangle {
+                height: row.height;
+
+                if row.kind == 0: Rectangle {
+                    y: 12px;
+                    x: 16px;
+                    width: root.body-width;
+                    height: parent.height - 12px;
+                    background: row.internal ? #f5c21133 : Palette.alternate-background;
+                    border-radius: 6px;
+
+                    HorizontalLayout {
+                        padding-left: 10px;
+                        padding-right: 10px;
+                        spacing: 10px;
+
+                        Text {
+                            text: row.from;
+                            font-weight: 600;
+                            vertical-alignment: center;
+                            overflow: elide;
+                            horizontal-stretch: 1;
+                        }
+
+                        if row.internal: Text {
+                            text: @tr("Internal note");
+                            color: #b8860b;
+                            vertical-alignment: center;
+                        }
+
+                        if row.blocked > 0: Text {
+                            text: @tr("{} remote images blocked", row.blocked);
+                            color: #808080;
+                            vertical-alignment: center;
+                        }
+
+                        Text {
+                            text: row.channel + " · " + row.when;
+                            color: #808080;
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+
+                if row.kind == 1: Rectangle {
+                    x: 16px;
+                    width: root.body-width;
+                    background: white;
+
+                    Image {
+                        source: row.image;
+                        width: root.body-width;
+                        height: row.height;
+                        image-rendering: pixelated;
+                    }
+
+                    TouchArea {
+                        mouse-cursor: text;
+                        pointer-event(e) => {
+                            if e.kind == PointerEventKind.down && e.button == PointerEventButton.left {
+                                keys.focus();
+                                root.pointer(i, "down", self.mouse-x, self.mouse-y);
+                            }
+                        }
+                        moved => {
+                            if self.pressed {
+                                root.pointer(i, "move", self.mouse-x, self.mouse-y);
+                            }
+                        }
+                    }
+
+                    init => {
+                        root.need-tile(i);
+                    }
+                }
+            }
+        }
+    }
+}

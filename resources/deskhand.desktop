@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=deskhand
+GenericName=Helpdesk client
+Comment=A fast, native desktop client for Zammad
+Comment[es]=Cliente de escritorio rápido y nativo para Zammad
+Exec=deskhand
+Icon=deskhand
+Terminal=false
+Categories=Office;
+Keywords=Zammad;helpdesk;tickets;support;
+StartupWMClass=deskhand

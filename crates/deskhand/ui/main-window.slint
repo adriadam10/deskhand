@@ -6,11 +6,14 @@ import { AccountMenu } from "account-menu.slint";
 import { OverviewsPane, OverviewItem } from "overviews.slint";
 import { TicketListPane, TicketRow } from "ticket-list.slint";
 import { Splitter } from "splitter.slint";
+import { TicketView, ThreadRow } from "ticket-view.slint";
 
-export { OverviewItem, TicketRow }
+export { OverviewItem, TicketRow, ThreadRow }
 
 export component MainWindow inherits Window {
     title: "deskhand";
+    // X11 and other desktops; on Wayland the icon comes from deskhand.desktop (resources/).
+    icon: @image-url("../../../resources/icons/hicolor/scalable/apps/deskhand.svg");
     preferred-width: 1280px;
     preferred-height: 800px;
     background: Palette.background;
@@ -49,6 +52,33 @@ export component MainWindow inherits Window {
     callback view-selected(link: string);
     callback ticket-selected(id: int);
     callback ticket-opened(id: int);
+
+    // Ticket pane.
+    in property <string> thread-heading;
+    in property <[ThreadRow]> thread-rows;
+    in property <string> thread-status;
+    in-out property <length> thread-scroll-y;
+    // Pushed by the ticket pane, which lives inside the connected branch.
+    in-out property <length> thread-body-width: 600px;
+    in-out property <length> thread-viewport-height: 600px;
+    callback thread-need-tile(row: int);
+    callback thread-pointer(row: int, kind: string, x: length, y: length);
+    callback thread-width-changed();
+    callback thread-copy();
+    callback thread-select-all();
+
+    // Slint has no clipboard API; a hidden text field's copy() reaches the system clipboard (Wayland included).
+    clipboard := TextInput {
+        visible: false;
+        width: 0;
+        height: 0;
+    }
+
+    public function copy-to-clipboard(text: string) {
+        clipboard.text = text;
+        clipboard.select-all();
+        clipboard.copy();
+    }
 
     if !root.connected: LoginPage {
         url <=> root.login-url;
@@ -128,12 +158,34 @@ export component MainWindow inherits Window {
             }
         }
 
-        Rectangle {
+        TicketView {
             horizontal-stretch: 1;
-
-            Text {
-                text: root.current-ticket < 0 ? @tr("Select a ticket.") : @tr("The ticket thread comes in the next step.");
-                color: #808080;
+            heading: root.thread-heading;
+            rows: root.thread-rows;
+            status: root.current-ticket < 0 ? @tr("Select a ticket.") : root.thread-status;
+            scroll-y <=> root.thread-scroll-y;
+            need-tile(row) => {
+                root.thread-need-tile(row);
+            }
+            pointer(row, kind, x, y) => {
+                root.thread-pointer(row, kind, x, y);
+            }
+            copy => {
+                root.thread-copy();
+            }
+            select-all => {
+                root.thread-select-all();
+            }
+            init => {
+                root.thread-body-width = self.body-width;
+                root.thread-viewport-height = self.height - 44px;
+            }
+            changed body-width => {
+                root.thread-body-width = self.body-width;
+                root.thread-width-changed();
+            }
+            changed height => {
+                root.thread-viewport-height = self.height - 44px;
             }
         }
     }

@@ -6,6 +6,7 @@
 mod account;
 mod columns;
 mod config;
+mod ticket_view;
 mod views;
 
 use std::sync::{Arc, Mutex};
@@ -35,6 +36,8 @@ impl App {
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let config = Config::load()?;
     let ui = MainWindow::new()?;
+    // Wayland finds the window's icon and name through this id: resources/deskhand.desktop.
+    slint::set_xdg_app_id("deskhand")?;
     ui.window().set_size(slint::LogicalSize::new(
         config.window.width,
         config.window.height,
@@ -111,6 +114,7 @@ fn wire_callbacks(ui: &MainWindow, app: &Arc<App>) {
         app_c.save_config();
         if let Some(ui) = weak.upgrade() {
             views::stop(&ui);
+            ticket_view::clear(&ui);
             ui.set_connected(false);
             ui.set_login_token("".into());
             ui.set_login_error("".into());
@@ -140,7 +144,32 @@ fn wire_callbacks(ui: &MainWindow, app: &Arc<App>) {
     ui.on_view_selected(move |link| {
         if let Some(ui) = weak.upgrade() {
             ui.set_current_ticket(-1);
+            ticket_view::clear(&ui);
             views::open(&ui, &app_c, link.into(), true);
+        }
+    });
+
+    let (weak, app_c) = (ui.as_weak(), app.clone());
+    ui.on_ticket_selected(move |id| {
+        if let Some(ui) = weak.upgrade()
+            && ticket_view::current() != Some(id as u64)
+        {
+            ticket_view::open(&ui, &app_c, id as u64);
+        }
+    });
+    ui.on_thread_need_tile(|row| ticket_view::need_tile(row as usize));
+    ui.on_thread_pointer(|row, kind, x, y| ticket_view::pointer(row as usize, &kind, x, y));
+    ui.on_thread_select_all(ticket_view::select_all);
+    let weak = ui.as_weak();
+    ui.on_thread_copy(move || {
+        if let (Some(ui), Some(text)) = (weak.upgrade(), ticket_view::selected_text()) {
+            ui.invoke_copy_to_clipboard(text.into());
+        }
+    });
+    let weak = ui.as_weak();
+    ui.on_thread_width_changed(move || {
+        if let Some(ui) = weak.upgrade() {
+            ticket_view::width_changed(&ui);
         }
     });
 }

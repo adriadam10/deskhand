@@ -3,7 +3,8 @@
 For coding agents working on this repository.
 
 - Layout: `crates/deskhand-api` (REST client, no GUI), `crates/deskhand-html` (Blitz rendering, no Slint),
-  `crates/deskhand` (the app, Slint UI in `ui/`); see `docs/architecture.md`.
+  `crates/deskhand` (the app, Slint UI in `ui/`); `resources/` (desktop entry and icon); see
+  `docs/architecture.md`.
 - Code, comments, docs and commit messages in English. Conventional commits (`feat(area): ...`).
 - Rust: `cargo fmt` and `cargo clippy -- -D warnings` before committing. Install the hook:
   `git config core.hooksPath tools/git`.
