@@ -1,0 +1,97 @@
+// First start: the agent types the Zammad URL and a personal access token.
+import { Button, LineEdit, Spinner, VerticalBox, HorizontalBox } from "std-widgets.slint";
+
+export component LoginPage inherits Rectangle {
+    in-out property <string> url;
+    in-out property <string> token;
+    in property <string> error;
+    in property <bool> busy;
+    callback connect(url: string, token: string);
+    callback open-token-page(url: string);
+
+    VerticalLayout {
+        alignment: center;
+        HorizontalLayout {
+            alignment: center;
+            VerticalBox {
+                width: 420px;
+                spacing: 12px;
+
+                Text {
+                    text: @tr("Connect to Zammad");
+                    font-size: 20px;
+                    font-weight: 600;
+                }
+
+                Text {
+                    text: @tr("Zammad address");
+                }
+
+                url-edit := LineEdit {
+                    text <=> root.url;
+                    placeholder-text: "https://zammad.example.com";
+                    enabled: !root.busy;
+                    accepted => {
+                        token-edit.focus();
+                    }
+                }
+
+                Text {
+                    text: @tr("Personal access token");
+                }
+
+                token-edit := LineEdit {
+                    text <=> root.token;
+                    input-type: password;
+                    enabled: !root.busy;
+                    accepted => {
+                        root.connect(root.url, root.token);
+                    }
+                }
+
+                Text {
+                    text: @tr("Create it in Zammad, under your profile, in Token Access, with the ticket.agent permission.");
+                    wrap: word-wrap;
+                    color: #808080;
+                }
+
+                if root.error != "": Text {
+                    text: root.error;
+                    wrap: word-wrap;
+                    color: #c42b1c;
+                }
+
+                HorizontalBox {
+                    padding: 0;
+                    alignment: end;
+
+                    if root.busy: Spinner {
+                        indeterminate: true;
+                        width: 24px;
+                    }
+
+                    Button {
+                        text: @tr("Create token");
+                        enabled: root.url != "" && !root.busy;
+                        clicked => {
+                            root.open-token-page(root.url);
+                        }
+                    }
+
+                    Button {
+                        text: @tr("Connect");
+                        primary: true;
+                        enabled: root.url != "" && root.token != "" && !root.busy;
+                        clicked => {
+                            root.connect(root.url, root.token);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    init => {
+        url-edit.focus();
+    }
+}

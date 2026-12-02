@@ -1,7 +1,180 @@
 //! deskhand: a fast, native desktop client for Zammad.
+//!
+//! Slint runs the UI on the main thread; network and keyring calls run on a Tokio runtime and hand their results
+//! back with `upgrade_in_event_loop`.
+
+mod account;
+mod config;
+
+use std::sync::{Arc, Mutex};
+
+use deskhand_api::{Client, model::User};
+use slint::ComponentHandle;
+
+use config::{AccountConfig, Config};
 
 slint::include_modules!();
 
-fn main() -> Result<(), slint::PlatformError> {
-    MainWindow::new()?.run()
+struct App {
+    runtime: tokio::runtime::Runtime,
+    config: Mutex<Config>,
+    client: Mutex<Option<Client>>,
+}
+
+impl App {
+    fn save_config(&self) {
+        if let Err(e) = self.config.lock().unwrap().save() {
+            eprintln!("deskhand: could not save the config: {e}");
+        }
+    }
+}
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let config = Config::load()?;
+    let ui = MainWindow::new()?;
+    ui.window().set_size(slint::LogicalSize::new(
+        config.window.width,
+        config.window.height,
+    ));
+
+    let saved = config.account().cloned();
+    let app = Arc::new(App {
+        runtime: tokio::runtime::Builder::new_multi_thread()
+            .enable_all()
+            .build()?,
+        config: Mutex::new(config),
+        client: Mutex::new(None),
+    });
+    wire_callbacks(&ui, &app);
+
+    if let Some(saved) = saved {
+        ui.set_login_url(saved.url.clone().into());
+        match account::load_token(&saved.url) {
+            Ok(Some(token)) => connect(&ui, &app, saved.url, token, false),
+            Ok(None) => {}
+            Err(e) => ui.set_login_error(e.into()),
+        }
+    }
+
+    ui.run()?;
+
+    let size = ui.window().size().to_logical(ui.window().scale_factor());
+    {
+        let mut config = app.config.lock().unwrap();
+        config.window.width = size.width;
+        config.window.height = size.height;
+    }
+    app.save_config();
+    Ok(())
+}
+
+fn wire_callbacks(ui: &MainWindow, app: &Arc<App>) {
+    let (weak, app_c) = (ui.as_weak(), app.clone());
+    ui.on_connect(move |url, token| {
+        if let Some(ui) = weak.upgrade() {
+            connect(&ui, &app_c, url.into(), token.into(), true);
+        }
+    });
+
+    ui.on_open_token_page(|url| {
+        // The desktop's default browser; failing to open it is not worth more than a log line.
+        if let Err(e) = std::process::Command::new("xdg-open")
+            .arg(account::token_page(&url))
+            .spawn()
+        {
+            eprintln!("deskhand: could not open the browser: {e}");
+        }
+    });
+
+    let (weak, app_c) = (ui.as_weak(), app.clone());
+    ui.on_disconnect(move || {
+        let url = app_c
+            .config
+            .lock()
+            .unwrap()
+            .account()
+            .map(|a| a.url.clone());
+        app_c.client.lock().unwrap().take();
+        app_c.config.lock().unwrap().accounts.clear();
+        app_c.save_config();
+        if let Some(ui) = weak.upgrade() {
+            ui.set_connected(false);
+            ui.set_login_token("".into());
+            ui.set_login_error("".into());
+        }
+        if let Some(url) = url {
+            let weak = weak.clone();
+            app_c.runtime.spawn_blocking(move || {
+                if let Err(e) = account::delete_token(&url) {
+                    let _ = weak.upgrade_in_event_loop(move |ui| ui.set_login_error(e.into()));
+                }
+            });
+        }
+    });
+
+    ui.on_quit(|| {
+        let _ = slint::quit_event_loop();
+    });
+}
+
+/// Checks URL and token in the background. `remember` saves the token and the account once Zammad accepts them
+/// (not needed when they were just read from the keyring).
+fn connect(ui: &MainWindow, app: &Arc<App>, url: String, token: String, remember: bool) {
+    let url = account::normalize_url(&url);
+    ui.set_login_busy(true);
+    ui.set_login_error("".into());
+    let (weak, app_c) = (ui.as_weak(), app.clone());
+    app.runtime.spawn(async move {
+        let mut result = account::connect(&url, &token).await;
+        if remember && let Ok(_) = &result {
+            let (u, t) = (url.clone(), token.clone());
+            let saved = tokio::task::spawn_blocking(move || account::save_token(&u, &t)).await;
+            if let Err(e) = saved.unwrap_or_else(|e| Err(e.to_string())) {
+                result = Err(e);
+            }
+        }
+        let _ = weak.upgrade_in_event_loop(move |ui| {
+            ui.set_login_busy(false);
+            match result {
+                Ok((client, me)) => {
+                    show_connected(&ui, &url, &me);
+                    *app_c.client.lock().unwrap() = Some(client);
+                    if remember {
+                        let mut config = app_c.config.lock().unwrap();
+                        config.accounts = vec![AccountConfig {
+                            url,
+                            login: me.login.clone(),
+                        }];
+                        drop(config);
+                        app_c.save_config();
+                    }
+                }
+                Err(e) => ui.set_login_error(e.into()),
+            }
+        });
+    });
+}
+
+fn show_connected(ui: &MainWindow, url: &str, me: &User) {
+    ui.set_agent_name(me.display_name().into());
+    ui.set_agent_initials(initials(me).into());
+    ui.set_account_url(url.into());
+    ui.set_login_token("".into());
+    ui.set_connected(true);
+}
+
+fn initials(user: &User) -> String {
+    let first = |s: &str| {
+        s.trim()
+            .chars()
+            .next()
+            .map(|c| c.to_uppercase().to_string())
+            .unwrap_or_default()
+    };
+    let both = first(&user.firstname) + &first(&user.lastname);
+    if both.is_empty() {
+        first(&user.display_name())
+    } else {
+        both
+    }
 }

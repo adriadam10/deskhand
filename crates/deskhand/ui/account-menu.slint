@@ -1,0 +1,98 @@
+// The agent's initials, top left; the menu shows the account and offers disconnecting and quitting.
+import { Palette } from "std-widgets.slint";
+
+component MenuEntry inherits Rectangle {
+    in property <string> text;
+    callback clicked();
+    height: 32px;
+    background: touch.has-hover ? Palette.alternate-background : transparent;
+    border-radius: 4px;
+
+    Text {
+        x: 12px;
+        text: root.text;
+        vertical-alignment: center;
+        color: Palette.foreground;
+    }
+
+    touch := TouchArea {
+        clicked => {
+            root.clicked();
+        }
+    }
+}
+
+export component AccountMenu inherits Rectangle {
+    in property <string> name;
+    in property <string> initials;
+    in property <string> url;
+    callback disconnect();
+    callback quit();
+
+    width: 36px;
+    height: 36px;
+    border-radius: self.width / 2;
+    background: Palette.accent-background;
+
+    Text {
+        text: root.initials;
+        color: Palette.accent-foreground;
+        font-weight: 600;
+    }
+
+    TouchArea {
+        clicked => {
+            popup.show();
+        }
+    }
+
+    popup := PopupWindow {
+        x: 0;
+        y: root.height + 4px;
+        width: 260px;
+
+        Rectangle {
+            background: Palette.background;
+            border-color: Palette.border;
+            border-width: 1px;
+            border-radius: 6px;
+            drop-shadow-blur: 8px;
+            drop-shadow-color: #00000040;
+
+            VerticalLayout {
+                padding: 6px;
+                spacing: 2px;
+
+                VerticalLayout {
+                    padding: 8px;
+
+                    Text {
+                        text: root.name;
+                        font-weight: 600;
+                        color: Palette.foreground;
+                    }
+
+                    Text {
+                        text: root.url;
+                        color: #808080;
+                        overflow: elide;
+                    }
+                }
+
+                MenuEntry {
+                    text: @tr("Disconnect");
+                    clicked => {
+                        root.disconnect();
+                    }
+                }
+
+                MenuEntry {
+                    text: @tr("Quit");
+                    clicked => {
+                        root.quit();
+                    }
+                }
+            }
+        }
+    }
+}
