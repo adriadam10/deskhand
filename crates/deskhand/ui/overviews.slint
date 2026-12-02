@@ -1,0 +1,47 @@
+// Left pane: the agent's overviews (views) with their ticket counters.
+import { ListView, Palette } from "std-widgets.slint";
+
+export struct OverviewItem {
+    link: string,
+    name: string,
+    count: int,
+}
+
+export component OverviewsPane inherits Rectangle {
+    in property <[OverviewItem]> items;
+    in property <string> current;
+    callback selected(link: string);
+
+    ListView {
+        for item in root.items: Rectangle {
+            height: 34px;
+            background: item.link == root.current ? Palette.selection-background : touch.has-hover ? Palette.alternate-background : transparent;
+
+            HorizontalLayout {
+                padding-left: 12px;
+                padding-right: 12px;
+                spacing: 8px;
+
+                Text {
+                    text: item.name;
+                    vertical-alignment: center;
+                    overflow: elide;
+                    horizontal-stretch: 1;
+                    color: item.link == root.current ? Palette.selection-foreground : Palette.foreground;
+                }
+
+                Text {
+                    text: item.count;
+                    vertical-alignment: center;
+                    color: #808080;
+                }
+            }
+
+            touch := TouchArea {
+                clicked => {
+                    root.selected(item.link);
+                }
+            }
+        }
+    }
+}

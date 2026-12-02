@@ -1,0 +1,83 @@
+// Middle pane: the tickets of the open overview, with the columns Zammad defines for it. ListView only
+// instantiates the visible rows, so long views stay cheap.
+import { ListView, Palette } from "std-widgets.slint";
+
+export struct TicketRow {
+    id: int,
+    cells: [string],
+}
+
+export component TicketListPane inherits Rectangle {
+    in property <[string]> headers;
+    // Relative width of each column (the title gets more room).
+    in property <[float]> weights;
+    // Minimum width of each column, so dates always fit.
+    in property <[length]> min-widths;
+    in property <[TicketRow]> rows;
+    in property <int> current: -1;
+    in property <string> empty-text;
+    callback selected(id: int);
+    callback opened(id: int);
+
+    VerticalLayout {
+        Rectangle {
+            height: 30px;
+            background: Palette.alternate-background;
+
+            HorizontalLayout {
+                padding-left: 8px;
+                padding-right: 8px;
+                spacing: 8px;
+
+                for header[i] in root.headers: Text {
+                    text: header;
+                    font-weight: 600;
+                    vertical-alignment: center;
+                    overflow: elide;
+                    horizontal-stretch: root.weights[i];
+                    min-width: root.min-widths[i];
+                    preferred-width: 0px;
+                }
+            }
+        }
+
+        if root.rows.length == 0: Rectangle {
+            Text {
+                text: root.empty-text;
+                color: #808080;
+            }
+        }
+
+        ListView {
+            for row in root.rows: Rectangle {
+                height: 30px;
+                background: row.id == root.current ? Palette.selection-background : touch.has-hover ? Palette.alternate-background : transparent;
+
+                HorizontalLayout {
+                    padding-left: 8px;
+                    padding-right: 8px;
+                    spacing: 8px;
+
+                    for cell[i] in row.cells: Text {
+                        text: cell;
+                        vertical-alignment: center;
+                        overflow: elide;
+                        horizontal-stretch: root.weights[i];
+                        min-width: root.min-widths[i];
+                        preferred-width: 0px;
+                        color: row.id == root.current ? Palette.selection-foreground : Palette.foreground;
+                    }
+                }
+
+                touch := TouchArea {
+                    clicked => {
+                        root.selected(row.id);
+                    }
+                    double-clicked => {
+                        root.opened(row.id);
+                    }
+                }
+            }
+        }
+    }
+}

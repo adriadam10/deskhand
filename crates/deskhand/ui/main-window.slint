@@ -3,6 +3,11 @@
 import { Palette } from "std-widgets.slint";
 import { LoginPage } from "login.slint";
 import { AccountMenu } from "account-menu.slint";
+import { OverviewsPane, OverviewItem } from "overviews.slint";
+import { TicketListPane, TicketRow } from "ticket-list.slint";
+import { Splitter } from "splitter.slint";
+
+export { OverviewItem, TicketRow }
 
 export component MainWindow inherits Window {
     title: "deskhand";
@@ -27,6 +32,24 @@ export component MainWindow inherits Window {
     callback disconnect();
     callback quit();
 
+    // Panes; their widths are saved when a splitter drag ends.
+    in-out property <length> views-width: 220px;
+    in-out property <length> list-width: 480px;
+    callback panes-resized();
+
+    // Views and ticket list.
+    in property <[OverviewItem]> overviews;
+    in-out property <string> current-view;
+    in property <[string]> list-headers;
+    in property <[float]> list-weights;
+    in property <[length]> list-min-widths;
+    in property <[TicketRow]> list-rows;
+    in property <string> list-error;
+    in-out property <int> current-ticket: -1;
+    callback view-selected(link: string);
+    callback ticket-selected(id: int);
+    callback ticket-opened(id: int);
+
     if !root.connected: LoginPage {
         url <=> root.login-url;
         token <=> root.login-token;
@@ -40,28 +63,76 @@ export component MainWindow inherits Window {
         }
     }
 
-    if root.connected: VerticalLayout {
-        HorizontalLayout {
-            padding: 8px;
-            spacing: 8px;
-            alignment: start;
+    if root.connected: HorizontalLayout {
+        VerticalLayout {
+            width: root.views-width;
 
-            AccountMenu {
-                name: root.agent-name;
-                initials: root.agent-initials;
-                url: root.account-url;
-                disconnect => {
-                    root.disconnect();
+            HorizontalLayout {
+                padding: 8px;
+                alignment: start;
+
+                AccountMenu {
+                    name: root.agent-name;
+                    initials: root.agent-initials;
+                    url: root.account-url;
+                    disconnect => {
+                        root.disconnect();
+                    }
+                    quit => {
+                        root.quit();
+                    }
                 }
-                quit => {
-                    root.quit();
+            }
+
+            OverviewsPane {
+                items: root.overviews;
+                current: root.current-view;
+                selected(link) => {
+                    root.view-selected(link);
                 }
             }
         }
 
+        Splitter {
+            pane-width <=> root.views-width;
+            min-pane: 140px;
+            max-pane: 480px;
+            resized => {
+                root.panes-resized();
+            }
+        }
+
+        TicketListPane {
+            width: root.list-width;
+            headers: root.list-headers;
+            weights: root.list-weights;
+            min-widths: root.list-min-widths;
+            rows: root.list-rows;
+            current: root.current-ticket;
+            empty-text: root.list-error != "" ? root.list-error : @tr("No tickets in this view.");
+            selected(id) => {
+                root.current-ticket = id;
+                root.ticket-selected(id);
+            }
+            opened(id) => {
+                root.ticket-opened(id);
+            }
+        }
+
+        Splitter {
+            pane-width <=> root.list-width;
+            min-pane: 240px;
+            max-pane: 1400px;
+            resized => {
+                root.panes-resized();
+            }
+        }
+
         Rectangle {
+            horizontal-stretch: 1;
+
             Text {
-                text: @tr("Views, ticket list and ticket come in the next step.");
+                text: root.current-ticket < 0 ? @tr("Select a ticket.") : @tr("The ticket thread comes in the next step.");
                 color: #808080;
             }
         }

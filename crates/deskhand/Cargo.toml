@@ -12,10 +12,12 @@ deskhand-api.workspace = true
 deskhand-html.workspace = true
 dirs = "7.0.0"
 # The system keyring (on Linux, Secret Service: KWallet or GNOME Keyring); the token never goes to a file.
+jiff = "1.1.0"
 keyring = "4.2.0"
 serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
 slint.workspace = true
-tokio = { version = "1.54.1", features = ["rt-multi-thread"] }
+tokio = { version = "1.54.1", features = ["macros", "rt-multi-thread"] }
 toml = "1.2.3"
 
 [dev-dependencies]

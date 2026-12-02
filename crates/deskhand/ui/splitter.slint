@@ -1,0 +1,32 @@
+// A vertical bar between two panes; dragging it changes the width of the pane on its left.
+import { Palette } from "std-widgets.slint";
+
+export component Splitter inherits Rectangle {
+    // Width of the pane on the left, changed while dragging.
+    in-out property <length> pane-width;
+    in property <length> min-pane: 120px;
+    in property <length> max-pane: 900px;
+    // Fired once the drag ends, so the new width can be saved.
+    callback resized();
+
+    width: 5px;
+    background: touch.has-hover || touch.pressed ? Palette.accent-background : Palette.border;
+
+    touch := TouchArea {
+        mouse-cursor: col-resize;
+        property <length> start-width;
+        pointer-event(event) => {
+            if event.kind == PointerEventKind.down {
+                self.start-width = root.pane-width;
+            }
+            if event.kind == PointerEventKind.up {
+                root.resized();
+            }
+        }
+        moved => {
+            if self.pressed {
+                root.pane-width = max(root.min-pane, min(root.max-pane, self.start-width + self.mouse-x - self.pressed-x));
+            }
+        }
+    }
+}

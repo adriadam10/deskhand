@@ -4,7 +4,9 @@
 //! back with `upgrade_in_event_loop`.
 
 mod account;
+mod columns;
 mod config;
+mod views;
 
 use std::sync::{Arc, Mutex};
 
@@ -19,6 +21,7 @@ struct App {
     runtime: tokio::runtime::Runtime,
     config: Mutex<Config>,
     client: Mutex<Option<Client>>,
+    catalogs: Mutex<columns::Catalogs>,
 }
 
 impl App {
@@ -36,6 +39,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         config.window.width,
         config.window.height,
     ));
+    ui.set_views_width(config.window.views_width);
+    ui.set_list_width(config.window.list_width);
 
     let saved = config.account().cloned();
     let app = Arc::new(App {
@@ -44,6 +49,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             .build()?,
         config: Mutex::new(config),
         client: Mutex::new(None),
+        catalogs: Mutex::default(),
     });
     wire_callbacks(&ui, &app);
 
@@ -58,14 +64,20 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     ui.run()?;
 
+    save_window_state(&ui, &app);
+    Ok(())
+}
+
+fn save_window_state(ui: &MainWindow, app: &App) {
     let size = ui.window().size().to_logical(ui.window().scale_factor());
     {
         let mut config = app.config.lock().unwrap();
         config.window.width = size.width;
         config.window.height = size.height;
+        config.window.views_width = ui.get_views_width();
+        config.window.list_width = ui.get_list_width();
     }
     app.save_config();
-    Ok(())
 }
 
 fn wire_callbacks(ui: &MainWindow, app: &Arc<App>) {
@@ -98,6 +110,7 @@ fn wire_callbacks(ui: &MainWindow, app: &Arc<App>) {
         app_c.config.lock().unwrap().accounts.clear();
         app_c.save_config();
         if let Some(ui) = weak.upgrade() {
+            views::stop(&ui);
             ui.set_connected(false);
             ui.set_login_token("".into());
             ui.set_login_error("".into());
@@ -114,6 +127,21 @@ fn wire_callbacks(ui: &MainWindow, app: &Arc<App>) {
 
     ui.on_quit(|| {
         let _ = slint::quit_event_loop();
+    });
+
+    let (weak, app_c) = (ui.as_weak(), app.clone());
+    ui.on_panes_resized(move || {
+        if let Some(ui) = weak.upgrade() {
+            save_window_state(&ui, &app_c);
+        }
+    });
+
+    let (weak, app_c) = (ui.as_weak(), app.clone());
+    ui.on_view_selected(move |link| {
+        if let Some(ui) = weak.upgrade() {
+            ui.set_current_ticket(-1);
+            views::open(&ui, &app_c, link.into(), true);
+        }
     });
 }
 
@@ -139,6 +167,7 @@ fn connect(ui: &MainWindow, app: &Arc<App>, url: String, token: String, remember
                 Ok((client, me)) => {
                     show_connected(&ui, &url, &me);
                     *app_c.client.lock().unwrap() = Some(client);
+                    views::start(&ui, &app_c);
                     if remember {
                         let mut config = app_c.config.lock().unwrap();
                         config.accounts = vec![AccountConfig {
