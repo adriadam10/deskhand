@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Pre-commit hook of the public repo. Installed by: git config core.hooksPath tools/git
+set -euo pipefail
+# Rust checks, once there is code.
+if [[ -f Cargo.toml ]]; then
+    cargo fmt --check
+fi
+# A maintainer's private notes, cloned as dev/ (excluded from git), bring their own checks.
+if [[ -x dev/tools/pre-commit ]]; then
+    dev/tools/pre-commit --public
+fi
