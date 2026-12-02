@@ -1,0 +1,626 @@
+{
+  "assets": {
+    "Overview": {
+      "1": {
+        "id": 1,
+        "name": "My Assigned Tickets",
+        "link": "my_assigned",
+        "prio": 1000,
+        "condition": {
+          "ticket.state_id": {
+            "operator": "is",
+            "value": [
+              1,
+              2,
+              3,
+              6
+            ]
+          },
+          "ticket.owner_id": {
+            "operator": "is",
+            "pre_condition": "current_user.id"
+          }
+        },
+        "order": {
+          "by": "created_at",
+          "direction": "ASC"
+        },
+        "group_by": null,
+        "group_direction": null,
+        "organization_shared": false,
+        "out_of_office": false,
+        "view": {
+          "d": [
+            "title",
+            "customer",
+            "group",
+            "created_at"
+          ],
+          "s": [
+            "title",
+            "customer",
+            "group",
+            "created_at"
+          ],
+          "m": [
+            "number",
+            "title",
+            "customer",
+            "group",
+            "created_at"
+          ],
+          "view_mode_default": "s"
+        },
+        "active": true,
+        "updated_by_id": 1,
+        "created_by_id": 1,
+        "created_at": "2026-12-02T15:28:32.635Z",
+        "updated_at": "2026-12-02T15:28:32.635Z",
+        "role_ids": [
+          2
+        ],
+        "user_ids": []
+      }
+    },
+    "User": {
+      "1": {
+        "id": 1,
+        "organization_id": null,
+        "login": "-",
+        "firstname": "-",
+        "lastname": "",
+        "email": "",
+        "image": null,
+        "image_source": null,
+        "web": "",
+        "phone": "",
+        "fax": "",
+        "mobile": "",
+        "department": "",
+        "street": "",
+        "zip": "",
+        "city": "",
+        "country": "",
+        "address": "",
+        "vip": false,
+        "verified": false,
+        "active": false,
+        "note": "",
+        "last_login": null,
+        "source": null,
+        "login_failed": 0,
+        "out_of_office": false,
+        "out_of_office_start_at": null,
+        "out_of_office_end_at": null,
+        "out_of_office_replacement_id": null,
+        "preferences": {},
+        "updated_by_id": 1,
+        "created_by_id": 1,
+        "created_at": "2026-12-02T15:28:29.582Z",
+        "updated_at": "2026-12-02T15:28:29.582Z",
+        "role_ids": [],
+        "two_factor_preference_ids": [],
+        "organization_ids": [],
+        "authorization_ids": [],
+        "push_subscription_ids": [],
+        "overview_sorting_ids": [],
+        "group_ids": {}
+      },
+      "2": {
+        "id": 2,
+        "organization_id": 1,
+        "login": "nicole.braun@zammad.org",
+        "firstname": "Nicole",
+        "lastname": "Braun",
+        "email": "nicole.braun@zammad.org",
+        "image": null,
+        "image_source": null,
+        "web": "",
+        "phone": "",
+        "fax": "",
+        "mobile": "",
+        "department": "",
+        "street": "",
+        "zip": "",
+        "city": "",
+        "country": "",
+        "address": "",
+        "vip": false,
+        "verified": false,
+        "active": true,
+        "note": "",
+        "last_login": null,
+        "source": null,
+        "login_failed": 0,
+        "out_of_office": false,
+        "out_of_office_start_at": null,
+        "out_of_office_end_at": null,
+        "out_of_office_replacement_id": null,
+        "preferences": {
+          "tickets_closed": 0,
+          "tickets_open": 300
+        },
+        "updated_by_id": 4,
+        "created_by_id": 1,
+        "created_at": "2026-12-02T15:28:32.251Z",
+        "updated_at": "2026-12-02T15:31:12.670Z",
+        "role_ids": [
+          3
+        ],
+        "two_factor_preference_ids": [],
+        "organization_ids": [],
+        "authorization_ids": [],
+        "push_subscription_ids": [],
+        "overview_sorting_ids": [],
+        "group_ids": {}
+      },
+      "4": {
+        "id": 4,
+        "organization_id": null,
+        "login": "agent2@example.com",
+        "firstname": "Agent2@example.com",
+        "lastname": "Test",
+        "email": "agent2@example.com",
+        "image": null,
+        "image_source": null,
+        "web": "",
+        "phone": "",
+        "fax": "",
+        "mobile": "",
+        "department": null,
+        "street": "",
+        "zip": "",
+        "city": "",
+        "country": "",
+        "address": null,
+        "vip": false,
+        "verified": false,
+        "active": true,
+        "note": "",
+        "last_login": null,
+        "source": null,
+        "login_failed": 0,
+        "out_of_office": false,
+        "out_of_office_start_at": null,
+        "out_of_office_end_at": null,
+        "out_of_office_replacement_id": null,
+        "preferences": {
+          "notification_config": {
+            "matrix": {
+              "create": {
+                "criteria": {
+                  "owned_by_me": true,
+                  "owned_by_nobody": true,
+                  "subscribed": true,
+                  "no": false
+                },
+                "channel": {
+                  "email": true,
+                  "online": true
+                }
+              },
+              "update": {
+                "criteria": {
+                  "owned_by_me": true,
+                  "owned_by_nobody": true,
+                  "subscribed": true,
+                  "no": false
+                },
+                "channel": {
+                  "email": true,
+                  "online": true
+                }
+              },
+              "reminder_reached": {
+                "criteria": {
+                  "owned_by_me": true,
+                  "owned_by_nobody": false,
+                  "subscribed": false,
+                  "no": false
+                },
+                "channel": {
+                  "email": true,
+                  "online": true
+                }
+              },
+              "escalation": {
+                "criteria": {
+                  "owned_by_me": true,
+                  "owned_by_nobody": false,
+                  "subscribed": false,
+                  "no": false
+                },
+                "channel": {
+                  "email": true,
+                  "online": true
+                }
+              }
+            }
+          }
+        },
+        "updated_by_id": 1,
+        "created_by_id": 1,
+        "created_at": "2026-12-02T15:30:30.428Z",
+        "updated_at": "2026-12-02T15:30:30.573Z",
+        "role_ids": [
+          2
+        ],
+        "two_factor_preference_ids": [],
+        "organization_ids": [],
+        "authorization_ids": [],
+        "push_subscription_ids": [],
+        "overview_sorting_ids": [],
+        "group_ids": {
+          "1": [
+            "full"
+          ]
+        }
+      },
+      "3": {
+        "id": 3,
+        "organization_id": null,
+        "login": "admin@example.com",
+        "firstname": "Admin@example.com",
+        "lastname": "Test",
+        "email": "admin@example.com",
+        "image": null,
+        "image_source": null,
+        "web": "",
+        "phone": "",
+        "fax": "",
+        "mobile": "",
+        "department": null,
+        "street": "",
+        "zip": "",
+        "city": "",
+        "country": "",
+        "address": null,
+        "vip": false,
+        "verified": false,
+        "active": true,
+        "note": "",
+        "last_login": null,
+        "source": null,
+        "login_failed": 0,
+        "out_of_office": false,
+        "out_of_office_start_at": null,
+        "out_of_office_end_at": null,
+        "out_of_office_replacement_id": null,
+        "preferences": {
+          "notification_config": {
+            "matrix": {
+              "create": {
+                "criteria": {
+                  "owned_by_me": true,
+                  "owned_by_nobody": true,
+                  "subscribed": true,
+                  "no": false
+                },
+                "channel": {
+                  "email": true,
+                  "online": true
+                }
+              },
+              "update": {
+                "criteria": {
+                  "owned_by_me": true,
+                  "owned_by_nobody": true,
+                  "subscribed": true,
+                  "no": false
+                },
+                "channel": {
+                  "email": true,
+                  "online": true
+                }
+              },
+              "reminder_reached": {
+                "criteria": {
+                  "owned_by_me": true,
+                  "owned_by_nobody": false,
+                  "subscribed": false,
+                  "no": false
+                },
+                "channel": {
+                  "email": true,
+                  "online": true
+                }
+              },
+              "escalation": {
+                "criteria": {
+                  "owned_by_me": true,
+                  "owned_by_nobody": false,
+                  "subscribed": false,
+                  "no": false
+                },
+                "channel": {
+                  "email": true,
+                  "online": true
+                }
+              }
+            }
+          }
+        },
+        "updated_by_id": 1,
+        "created_by_id": 1,
+        "created_at": "2026-12-02T15:30:30.030Z",
+        "updated_at": "2026-12-02T15:30:30.241Z",
+        "role_ids": [
+          1,
+          2
+        ],
+        "two_factor_preference_ids": [],
+        "organization_ids": [],
+        "authorization_ids": [],
+        "push_subscription_ids": [],
+        "overview_sorting_ids": [],
+        "group_ids": {
+          "1": [
+            "full"
+          ]
+        }
+      }
+    },
+    "TicketState": {
+      "1": {
+        "id": 1,
+        "state_type_id": 1,
+        "name": "new",
+        "next_state_id": null,
+        "ignore_escalation": false,
+        "default_create": true,
+        "default_follow_up": false,
+        "default_close": false,
+        "note": null,
+        "active": true,
+        "updated_by_id": 1,
+        "created_by_id": 1,
+        "created_at": "2026-12-02T15:28:31.722Z",
+        "updated_at": "2026-12-02T15:28:31.857Z"
+      },
+      "2": {
+        "id": 2,
+        "state_type_id": 2,
+        "name": "open",
+        "next_state_id": null,
+        "ignore_escalation": false,
+        "default_create": false,
+        "default_follow_up": true,
+        "default_close": false,
+        "note": null,
+        "active": true,
+        "updated_by_id": 1,
+        "created_by_id": 1,
+        "created_at": "2026-12-02T15:28:31.773Z",
+        "updated_at": "2026-12-02T15:28:31.773Z"
+      },
+      "3": {
+        "id": 3,
+        "state_type_id": 3,
+        "name": "pending reminder",
+        "next_state_id": null,
+        "ignore_escalation": true,
+        "default_create": false,
+        "default_follow_up": false,
+        "default_close": false,
+        "note": null,
+        "active": true,
+        "updated_by_id": 1,
+        "created_by_id": 1,
+        "created_at": "2026-12-02T15:28:31.816Z",
+        "updated_at": "2026-12-02T15:28:31.816Z"
+      },
+      "6": {
+        "id": 6,
+        "state_type_id": 4,
+        "name": "pending close",
+        "next_state_id": 4,
+        "ignore_escalation": true,
+        "default_create": false,
+        "default_follow_up": false,
+        "default_close": false,
+        "note": null,
+        "active": true,
+        "updated_by_id": 1,
+        "created_by_id": 1,
+        "created_at": "2026-12-02T15:28:31.895Z",
+        "updated_at": "2026-12-02T15:28:31.895Z"
+      }
+    },
+    "Ticket": {
+      "3": {
+        "id": 3,
+        "group_id": 1,
+        "priority_id": 2,
+        "state_id": 3,
+        "organization_id": 1,
+        "number": "10003",
+        "title": "Prueba 2: la impresora no imprime",
+        "owner_id": 3,
+        "customer_id": 2,
+        "note": null,
+        "first_response_at": null,
+        "first_response_escalation_at": null,
+        "first_response_in_min": null,
+        "first_response_diff_in_min": null,
+        "close_at": null,
+        "close_escalation_at": null,
+        "close_in_min": null,
+        "close_diff_in_min": null,
+        "update_escalation_at": null,
+        "update_in_min": null,
+        "update_diff_in_min": null,
+        "last_close_at": null,
+        "last_contact_at": "2026-12-02T15:30:31.166Z",
+        "last_contact_agent_at": null,
+        "last_contact_customer_at": "2026-12-02T15:30:31.166Z",
+        "last_owner_update_at": null,
+        "create_article_type_id": 1,
+        "create_article_sender_id": 2,
+        "article_count": 1,
+        "escalation_at": null,
+        "pending_time": "2026-12-04T15:30:00.000Z",
+        "type": null,
+        "time_unit": null,
+        "preferences": {
+          "escalation_calculation": {
+            "escalation_disabled": true
+          }
+        },
+        "ai_agent_running": false,
+        "updated_by_id": 4,
+        "created_by_id": 4,
+        "created_at": "2026-12-02T15:30:31.033Z",
+        "updated_at": "2026-12-02T15:30:31.219Z",
+        "checklist_id": null,
+        "referencing_checklist_ids": [],
+        "daily_event_lock_ids": [],
+        "article_ids": [
+          3
+        ],
+        "ticket_time_accounting_ids": [],
+        "ai_stored_result_ids": []
+      },
+      "5": {
+        "id": 5,
+        "group_id": 1,
+        "priority_id": 2,
+        "state_id": 2,
+        "organization_id": 1,
+        "number": "10005",
+        "title": "Prueba 4: la impresora no imprime",
+        "owner_id": 3,
+        "customer_id": 2,
+        "note": null,
+        "first_response_at": null,
+        "first_response_escalation_at": null,
+        "first_response_in_min": null,
+        "first_response_diff_in_min": null,
+        "close_at": null,
+        "close_escalation_at": null,
+        "close_in_min": null,
+        "close_diff_in_min": null,
+        "update_escalation_at": null,
+        "update_in_min": null,
+        "update_diff_in_min": null,
+        "last_close_at": null,
+        "last_contact_at": "2026-12-02T15:30:31.483Z",
+        "last_contact_agent_at": null,
+        "last_contact_customer_at": "2026-12-02T15:30:31.483Z",
+        "last_owner_update_at": null,
+        "create_article_type_id": 1,
+        "create_article_sender_id": 2,
+        "article_count": 1,
+        "escalation_at": null,
+        "pending_time": "2026-12-04T15:30:00.000Z",
+        "type": null,
+        "time_unit": null,
+        "preferences": {},
+        "ai_agent_running": false,
+        "updated_by_id": 4,
+        "created_by_id": 4,
+        "created_at": "2026-12-02T15:30:31.387Z",
+        "updated_at": "2026-12-02T15:30:31.557Z",
+        "checklist_id": null,
+        "referencing_checklist_ids": [],
+        "daily_event_lock_ids": [],
+        "article_ids": [
+          5
+        ],
+        "ticket_time_accounting_ids": [],
+        "ai_stored_result_ids": []
+      },
+      "7": {
+        "id": 7,
+        "group_id": 1,
+        "priority_id": 2,
+        "state_id": 1,
+        "organization_id": 1,
+        "number": "10007",
+        "title": "Prueba 6: la impresora no imprime",
+        "owner_id": 3,
+        "customer_id": 2,
+        "note": null,
+        "first_response_at": null,
+        "first_response_escalation_at": null,
+        "first_response_in_min": null,
+        "first_response_diff_in_min": null,
+        "close_at": null,
+        "close_escalation_at": null,
+        "close_in_min": null,
+        "close_diff_in_min": null,
+        "update_escalation_at": null,
+        "update_in_min": null,
+        "update_diff_in_min": null,
+        "last_close_at": null,
+        "last_contact_at": "2026-12-02T15:30:31.950Z",
+        "last_contact_agent_at": null,
+        "last_contact_customer_at": "2026-12-02T15:30:31.950Z",
+        "last_owner_update_at": null,
+        "create_article_type_id": 1,
+        "create_article_sender_id": 2,
+        "article_count": 1,
+        "escalation_at": null,
+        "pending_time": "2026-12-04T15:30:00.000Z",
+        "type": null,
+        "time_unit": null,
+        "preferences": {},
+        "ai_agent_running": false,
+        "updated_by_id": 4,
+        "created_by_id": 4,
+        "created_at": "2026-12-02T15:30:31.874Z",
+        "updated_at": "2026-12-02T15:30:31.985Z",
+        "checklist_id": null,
+        "referencing_checklist_ids": [],
+        "daily_event_lock_ids": [],
+        "article_ids": [
+          7
+        ],
+        "ticket_time_accounting_ids": [],
+        "ai_stored_result_ids": []
+      }
+    },
+    "Organization": {
+      "1": {
+        "id": 1,
+        "name": "Zammad Foundation",
+        "shared": true,
+        "domain": "",
+        "domain_assignment": false,
+        "active": true,
+        "vip": false,
+        "note": "",
+        "updated_by_id": 1,
+        "created_by_id": 1,
+        "created_at": "2026-12-02T15:28:32.184Z",
+        "updated_at": "2026-12-02T15:31:09.663Z",
+        "member_ids": [
+          2
+        ],
+        "secondary_member_ids": []
+      }
+    }
+  },
+  "index": {
+    "overview": {
+      "name": "My Assigned Tickets",
+      "id": 1,
+      "view": "my_assigned",
+      "updated_at": "2026-12-02T15:28:32.635Z"
+    },
+    "tickets": [
+      {
+        "id": 3,
+        "updated_at": "2026-12-02T15:30:31.219Z"
+      },
+      {
+        "id": 5,
+        "updated_at": "2026-12-02T15:30:31.557Z"
+      },
+      {
+        "id": 7,
+        "updated_at": "2026-12-02T15:30:31.985Z"
+      }
+    ],
+    "count": 149
+  }
+}
