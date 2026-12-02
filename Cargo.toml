@@ -14,6 +14,14 @@ deskhand-html = { path = "crates/deskhand-html" }
 # Exact pins: Slint and Blitz are combined as measured in the HTML prototype; bump them together, on purpose.
 slint = { version = "=1.19.1", default-features = false, features = ["std", "backend-winit", "renderer-software", "compat-1-2"] }
 slint-build = "=1.19.1"
+blitz-dom = { version = "=0.3.0-beta.6", features = ["floats"] }
+blitz-html = "=0.3.0-beta.6"
+blitz-paint = "=0.3.0-beta.6"
+blitz-traits = "=0.3.0-beta.6"
+# Versions Blitz 0.3.0-beta.6 is built against.
+anyrender = "0.15"
+anyrender_vello_cpu = "0.19"
+peniko = "0.6"
 
 [workspace.lints.rust]
 # deny, not forbid: Slint's generated code opts back in with allow(unsafe_code).

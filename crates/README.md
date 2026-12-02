@@ -7,3 +7,6 @@
 | `deskhand/` | The app (binary): Slint UI in `ui/`, account, views, ticket list and thread |
 
 How they fit together: [`docs/architecture.md`](../docs/architecture.md).
+
+Checking HTML rendering without the app: `cargo run --release -p deskhand-html --example render -- SAMPLES_DIR OUT_DIR`
+writes one PNG per saved article and prints layout and paint times (format of `SAMPLES_DIR` in the example's header).

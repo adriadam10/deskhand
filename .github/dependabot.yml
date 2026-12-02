@@ -30,6 +30,8 @@ updates:
       - dependency-name: "slint*"
       - dependency-name: "i-slint-*"
       - dependency-name: "blitz-*"
+      - dependency-name: "anyrender*"
+      - dependency-name: "peniko"
     groups:
       cargo-minor-patch:
         patterns: ["*"]
