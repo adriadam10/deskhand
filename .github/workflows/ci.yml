@@ -44,3 +44,5 @@ jobs:
       - run: cargo fmt --check
       - run: cargo clippy --all-targets --locked -- -D warnings
       - run: cargo test --all-targets --locked
+      # clippy and test merge dev-dependency features; this catches a binary that only builds with them.
+      - run: cargo build --workspace --locked
