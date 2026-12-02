@@ -1,0 +1,13 @@
+[package]
+name = "deskhand-api"
+description = "Thin client for the Zammad REST API, used by deskhand"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+
+[lints]
+workspace = true

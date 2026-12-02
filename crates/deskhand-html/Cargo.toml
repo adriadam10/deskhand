@@ -1,0 +1,13 @@
+[package]
+name = "deskhand-html"
+description = "Renders sanitized Zammad article HTML to pixels with Blitz, without a GUI toolkit"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+
+[lints]
+workspace = true

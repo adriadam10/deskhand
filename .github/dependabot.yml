@@ -1,0 +1,36 @@
+# Daily updates; auto-merged by dependabot-automerge.yml once CI passes.
+# No YAML anchors (&daily / *daily): Dependabot rejects the whole file ("couldn't parse the config file").
+version: 2
+
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: daily
+      time: "09:00"
+      timezone: Europe/Madrid
+    commit-message:
+      prefix: ci
+    groups:
+      actions-minor-patch:
+        patterns: ["*"]
+        update-types: [minor, patch]
+
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: daily
+      time: "09:00"
+      timezone: Europe/Madrid
+    commit-message:
+      prefix: deps
+      include: scope
+    # Slint and Blitz are pinned exactly and bumped together by hand (see Cargo.toml).
+    ignore:
+      - dependency-name: "slint*"
+      - dependency-name: "i-slint-*"
+      - dependency-name: "blitz-*"
+    groups:
+      cargo-minor-patch:
+        patterns: ["*"]
+        update-types: [minor, patch]

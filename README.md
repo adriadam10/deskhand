@@ -3,8 +3,8 @@
 A fast, native desktop client for [Zammad](https://zammad.org), written in Rust. Work your tickets from the desktop
 without a browser tab: views, threads, replies, notifications in the system tray.
 
-> **Status: design.** No code yet. The first milestone is a prototype that renders real Zammad articles (HTML email)
-> without a web view.
+> **Status: early development.** The HTML prototype is done (Blitz inside Slint renders real Zammad articles); the
+> first milestone is a read-only client: account, views, ticket list and thread.
 
 deskhand is an independent project, not affiliated with or endorsed by the Zammad Foundation or Zammad GmbH.
 
@@ -37,6 +37,18 @@ Linux first (KDE Plasma and GNOME on Wayland).
 - Zammad's REST API with a personal access token (stored in the system keyring: KWallet or GNOME Keyring).
 - UI: [Slint](https://slint.dev); HTML rendering: [Blitz](https://github.com/DioxusLabs/blitz) (no web view, no JavaScript).
 - `reqwest` + `tokio`, `notify-rust`, `ksni` (StatusNotifierItem tray), `zbus`, `keyring`, `rusqlite`.
+- Code layout: [`crates/`](crates/README.md); design: [`docs/architecture.md`](docs/architecture.md).
+
+## Building
+
+Rust stable and, on Debian/Ubuntu, `libfontconfig-dev libxkbcommon-dev`:
+
+```sh
+cargo run -p deskhand
+```
+
+Before committing: `git config core.hooksPath tools/git` (runs `cargo fmt --check`); CI also runs
+`cargo clippy -- -D warnings` and the tests.
 
 ## License
 
