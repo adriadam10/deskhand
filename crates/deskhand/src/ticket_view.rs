@@ -126,25 +126,23 @@ fn show(ui: &MainWindow, ticket: Ticket, fetched: Vec<Fetched>) {
         push_rows(&mut rows, index, &f.article, &view);
         views.push(view);
     }
+    let total: f32 = rows.iter().map(|r| r.height).sum();
     let model = Rc::new(VecModel::from(rows));
-    ui.set_thread_heading(format!("#{} {}", ticket.number, ticket.title).into());
-    ui.set_thread_status(SharedString::new());
-    ui.set_thread_rows(ModelRc::from(model.clone()));
-    // Oldest first, and the newest article in view.
-    let total: f32 = (0..model.row_count())
-        .filter_map(|i| model.row_data(i))
-        .map(|r| r.height)
-        .sum();
-    ui.set_thread_scroll_y(-(total - ui.get_thread_viewport_height()).max(0.0));
+    // Stored before the rows reach the UI: the list may create rows (and ask for their tiles) as soon as it gets them.
     THREAD.with(|t| {
         *t.borrow_mut() = Some(Thread {
             ticket_id: ticket.id,
             views,
-            model,
+            model: model.clone(),
             painted: VecDeque::new(),
             selected: None,
         })
     });
+    ui.set_thread_heading(format!("#{} {}", ticket.number, ticket.title).into());
+    ui.set_thread_status(SharedString::new());
+    ui.set_thread_rows(ModelRc::from(model));
+    // Oldest first, and the newest article in view.
+    ui.set_thread_scroll_y(-(total - ui.get_thread_viewport_height()).max(0.0));
 }
 
 fn push_rows(rows: &mut Vec<ThreadRow>, index: usize, article: &Article, view: &ArticleView) {
