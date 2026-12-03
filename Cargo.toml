@@ -39,3 +39,11 @@ debug = "line-tables-only"
 
 [profile.release]
 lto = "thin"
+
+# Blitz 0.3.0-beta.6 plus select all and line breaks/tabs when copying, until DioxusLabs/blitz#1846 and #1847 are
+# released.
+[patch.crates-io]
+blitz-dom = { git = "https://github.com/adriadam10/blitz", branch = "deskhand" }
+blitz-html = { git = "https://github.com/adriadam10/blitz", branch = "deskhand" }
+blitz-paint = { git = "https://github.com/adriadam10/blitz", branch = "deskhand" }
+blitz-traits = { git = "https://github.com/adriadam10/blitz", branch = "deskhand" }

@@ -20,22 +20,8 @@ impl ArticleView {
         self.doc.clear_text_selection();
     }
 
-    /// Selects from the first to the last text found scanning the page: Blitz has no select-all yet, and on very
-    /// long logs this still stops short of the end.
     pub fn select_all(&mut self) {
-        let height = self.height() as u32;
-        let xs = [10.0, self.width * 0.25, self.width * 0.5];
-        let hit = |y: u32| {
-            xs.iter()
-                .find_map(|&x| self.doc.find_text_position(x, y as f32))
-        };
-        let first = (0..height).step_by(4).find_map(hit);
-        let last = (0..height).rev().step_by(4).find_map(hit);
-        if let (Some((start, start_offset)), Some((end, _))) = (first, last) {
-            let end_offset = self.doc.get_node(end).map_or(0, |n| n.text_content().len());
-            self.doc
-                .set_text_selection(start, start_offset, end, end_offset);
-        }
+        self.doc.select_all_text();
     }
 
     pub fn selected_text(&self) -> Option<String> {
@@ -55,10 +41,7 @@ mod tests {
         let mut view = ArticleView::new(&view_html, HashMap::new(), 400.0, 1.0);
         view.select_all();
         let text = view.selected_text().unwrap();
-        assert!(
-            text.contains("First line") && text.contains("Second line"),
-            "{text}"
-        );
+        assert_eq!(text, "First line\nSecond line");
         view.clear_selection();
         assert_eq!(view.selected_text(), None);
     }
