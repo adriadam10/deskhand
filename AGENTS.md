@@ -13,3 +13,6 @@ For coding agents working on this repository.
 - The name: do not use "Zammad" in product, crate or domain names (Zammad Foundation trademark policy); "a desktop
   client for Zammad" in descriptions is fine.
 - Keep HTML from tickets sanitized (`ammonia`) and remote content blocked by default.
+- Checking the interface: `SLINT_MCP_PORT=9315 cargo run -p deskhand --features mcp` serves Slint's MCP server on
+  `127.0.0.1:9315` (Streamable HTTP), with tools to read the element tree, click, drag, type and take screenshots of
+  the running window. Without the variable (or the feature) nothing listens.

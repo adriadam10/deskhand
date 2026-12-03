@@ -7,6 +7,11 @@ license.workspace = true
 repository.workspace = true
 publish = false
 
+[features]
+# Development only: with SLINT_MCP_PORT=N set, the app serves Slint's MCP introspection server on 127.0.0.1:N, so an
+# agent can read the element tree, click, drag and take screenshots of the running window (AGENTS.md).
+mcp = ["slint/mcp"]
+
 [dependencies]
 deskhand-api.workspace = true
 deskhand-html.workspace = true

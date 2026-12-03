@@ -1,6 +1,6 @@
 // Right pane: the ticket's thread, oldest first. A flat list of rows (one header per article, one row per painted
-// tile of its body): ListView only creates the visible rows, and each tile row asks for its pixels when created, so
-// only what is on screen gets painted.
+// tile of its body). ListView recycles its rows, so tiles are not asked for per row: every scroll or resize reports
+// that the visible span changed and Rust paints the tiles inside it.
 import { ListView, Palette } from "std-widgets.slint";
 
 export struct ThreadRow {
@@ -25,10 +25,15 @@ export component TicketView inherits Rectangle {
     // Width the article bodies are laid out at.
     out property <length> body-width: self.width - 32px;
     in-out property <length> scroll-y <=> list.content-y;
-    callback need-tile(row: int);
+    // The visible span changed (scroll or resize).
+    callback view-changed();
     callback pointer(row: int, kind: string, x: length, y: length);
     callback copy();
     callback select-all();
+
+    changed scroll-y => {
+        root.view-changed();
+    }
 
     // Ctrl+C and Ctrl+A act on the thread once the agent has clicked in it.
     keys := FocusScope {
@@ -100,7 +105,7 @@ export component TicketView inherits Rectangle {
                         }
 
                         if row.blocked > 0: Text {
-                            text: @tr("{} remote images blocked", row.blocked);
+                            text: @tr("{n} remote image blocked" | "{n} remote images blocked" % row.blocked);
                             color: #808080;
                             vertical-alignment: center;
                         }
@@ -138,10 +143,6 @@ export component TicketView inherits Rectangle {
                                 root.pointer(i, "move", self.mouse-x, self.mouse-y);
                             }
                         }
-                    }
-
-                    init => {
-                        root.need-tile(i);
                     }
                 }
             }

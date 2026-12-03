@@ -9,7 +9,7 @@ use deskhand_api::model::OverviewPage;
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 
 use crate::columns::{self, Catalogs};
-use crate::{App, MainWindow, OverviewItem, TicketRow};
+use crate::{App, MainWindow, OverviewItem, Texts, TicketRow};
 
 const REFRESH: Duration = Duration::from_secs(30);
 
@@ -93,7 +93,10 @@ fn refresh_overviews(ui: &MainWindow, app: &Arc<App>, open_initial: bool) {
                     }
                 }
             }
-            Err(e) => ui.set_list_error(format!("Could not load the views: {e}").into()),
+            Err(e) => ui.set_list_error(
+                ui.global::<Texts>()
+                    .invoke_views_failed(e.to_string().into()),
+            ),
         });
     });
 }
@@ -118,7 +121,10 @@ pub fn open(ui: &MainWindow, app: &Arc<App>, view: String, remember: bool) {
             }
             match result {
                 Ok(page) => show_page(&ui, &page, &app_c.catalogs.lock().unwrap()),
-                Err(e) => ui.set_list_error(format!("Could not load the view: {e}").into()),
+                Err(e) => ui.set_list_error(
+                    ui.global::<Texts>()
+                        .invoke_view_failed(e.to_string().into()),
+                ),
             }
         });
     });
@@ -128,7 +134,7 @@ fn show_page(ui: &MainWindow, page: &OverviewPage, catalogs: &Catalogs) {
     let headers: Vec<SharedString> = page
         .columns
         .iter()
-        .map(|c| columns::header(c).into())
+        .map(|c| ui.global::<Texts>().invoke_column(c.as_str().into()))
         .collect();
     let weights: Vec<f32> = page.columns.iter().map(|c| columns::weight(c)).collect();
     let rows: Vec<TicketRow> = page

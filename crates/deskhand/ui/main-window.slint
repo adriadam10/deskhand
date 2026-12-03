@@ -8,7 +8,8 @@ import { TicketListPane, TicketRow } from "ticket-list.slint";
 import { Splitter } from "splitter.slint";
 import { TicketView, ThreadRow } from "ticket-view.slint";
 
-export { OverviewItem, TicketRow, ThreadRow }
+import { Texts } from "texts.slint";
+export { OverviewItem, TicketRow, ThreadRow, Texts }
 
 export component MainWindow inherits Window {
     title: "deskhand";
@@ -61,7 +62,7 @@ export component MainWindow inherits Window {
     // Pushed by the ticket pane, which lives inside the connected branch.
     in-out property <length> thread-body-width: 600px;
     in-out property <length> thread-viewport-height: 600px;
-    callback thread-need-tile(row: int);
+    callback thread-view-changed();
     callback thread-pointer(row: int, kind: string, x: length, y: length);
     callback thread-width-changed();
     callback thread-copy();
@@ -164,8 +165,8 @@ export component MainWindow inherits Window {
             rows: root.thread-rows;
             status: root.current-ticket < 0 ? @tr("Select a ticket.") : root.thread-status;
             scroll-y <=> root.thread-scroll-y;
-            need-tile(row) => {
-                root.thread-need-tile(row);
+            view-changed => {
+                root.thread-view-changed();
             }
             pointer(row, kind, x, y) => {
                 root.thread-pointer(row, kind, x, y);
@@ -186,6 +187,7 @@ export component MainWindow inherits Window {
             }
             changed height => {
                 root.thread-viewport-height = self.height - 44px;
+                root.thread-view-changed();
             }
         }
     }

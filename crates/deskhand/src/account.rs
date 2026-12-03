@@ -20,58 +20,97 @@ pub fn token_page(url: &str) -> String {
     format!("{}/#profile/token_access", normalize_url(url))
 }
 
+/// What went wrong with the account. The agent reads it in the interface's language: `Texts.account-problem` in
+/// `ui/texts.slint` words it from [`Problem::kind`] and [`Problem::detail`].
+#[derive(Debug)]
+pub enum Problem {
+    /// The token lacks the `ticket.agent` permission.
+    NeedsAgent,
+    /// Zammad rejected the token.
+    Rejected,
+    /// Nothing answered at that address.
+    Unreachable(String),
+    KeyringUnavailable(String),
+    KeyringRead(String),
+    KeyringSave(String),
+    KeyringRemove(String),
+    /// Anything else, shown with its own (untranslated) wording.
+    Other(String),
+}
+
+impl Problem {
+    pub fn kind(&self) -> &'static str {
+        match self {
+            Self::NeedsAgent => "needs-agent",
+            Self::Rejected => "rejected",
+            Self::Unreachable(_) => "unreachable",
+            Self::KeyringUnavailable(_) => "keyring-unavailable",
+            Self::KeyringRead(_) => "keyring-read",
+            Self::KeyringSave(_) => "keyring-save",
+            Self::KeyringRemove(_) => "keyring-remove",
+            Self::Other(_) => "other",
+        }
+    }
+
+    /// The system's own wording (it says what to fix), empty when there is none.
+    pub fn detail(&self) -> &str {
+        match self {
+            Self::NeedsAgent | Self::Rejected => "",
+            Self::Unreachable(d)
+            | Self::KeyringUnavailable(d)
+            | Self::KeyringRead(d)
+            | Self::KeyringSave(d)
+            | Self::KeyringRemove(d)
+            | Self::Other(d) => d,
+        }
+    }
+}
+
 /// Checks URL and token: who the token belongs to, and that it can read overviews (`ticket.agent`).
-pub async fn connect(url: &str, token: &str) -> Result<(Client, User), String> {
-    let client = Client::new(&normalize_url(url), token).map_err(|e| e.to_string())?;
+pub async fn connect(url: &str, token: &str) -> Result<(Client, User), Problem> {
+    let client =
+        Client::new(&normalize_url(url), token).map_err(|e| Problem::Other(e.to_string()))?;
     let me = client.me().await.map_err(explain)?;
     client.overviews().await.map_err(|e| match e {
-        Error::Forbidden(_) => "The token needs the ticket.agent permission.".to_owned(),
+        Error::Forbidden(_) => Problem::NeedsAgent,
         other => explain(other),
     })?;
     Ok((client, me))
 }
 
-fn explain(error: Error) -> String {
+fn explain(error: Error) -> Problem {
     match error {
-        Error::Unauthorized => {
-            "Zammad rejected the token: check it, or create a new one.".to_owned()
-        }
-        Error::Http(e) if e.is_connect() || e.is_timeout() => {
-            format!("Could not reach Zammad at that address ({e}).")
-        }
-        other => other.to_string(),
+        Error::Unauthorized => Problem::Rejected,
+        Error::Http(e) if e.is_connect() || e.is_timeout() => Problem::Unreachable(e.to_string()),
+        other => Problem::Other(other.to_string()),
     }
 }
 
 /// The keyring's own wording (for example "no Secret Service running") is kept: it says what to fix.
-pub fn load_token(url: &str) -> Result<Option<String>, String> {
+pub fn load_token(url: &str) -> Result<Option<String>, Problem> {
     match entry(url)?.get_password() {
         Ok(token) => Ok(Some(token)),
         Err(keyring::Error::NoEntry) => Ok(None),
-        Err(e) => Err(format!(
-            "Could not read the token from the system keyring: {e}"
-        )),
+        Err(e) => Err(Problem::KeyringRead(e.to_string())),
     }
 }
 
-pub fn save_token(url: &str, token: &str) -> Result<(), String> {
+pub fn save_token(url: &str, token: &str) -> Result<(), Problem> {
     entry(url)?
         .set_password(token.trim())
-        .map_err(|e| format!("Could not save the token in the system keyring: {e}"))
+        .map_err(|e| Problem::KeyringSave(e.to_string()))
 }
 
-pub fn delete_token(url: &str) -> Result<(), String> {
+pub fn delete_token(url: &str) -> Result<(), Problem> {
     match entry(url)?.delete_credential() {
         Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
-        Err(e) => Err(format!(
-            "Could not remove the token from the system keyring: {e}"
-        )),
+        Err(e) => Err(Problem::KeyringRemove(e.to_string())),
     }
 }
 
-fn entry(url: &str) -> Result<keyring::Entry, String> {
+fn entry(url: &str) -> Result<keyring::Entry, Problem> {
     keyring::Entry::new(KEYRING_SERVICE, &normalize_url(url))
-        .map_err(|e| format!("The system keyring is not available: {e}"))
+        .map_err(|e| Problem::KeyringUnavailable(e.to_string()))
 }
 
 #[cfg(test)]
@@ -91,9 +130,9 @@ mod tests {
         let (_, me) = connect(&url, &token).await.unwrap();
         assert!(me.id > 0);
         let error = connect(&url, "wrong").await.unwrap_err();
-        assert!(error.contains("rejected the token"), "{error}");
+        assert!(matches!(error, Problem::Rejected), "{error:?}");
         let error = connect("http://127.0.0.1:9", &token).await.unwrap_err();
-        assert!(error.contains("Could not reach"), "{error}");
+        assert!(matches!(error, Problem::Unreachable(_)), "{error:?}");
     }
 
     /// Writes to the desktop's real keyring, so only on request: cargo test -p deskhand -- --ignored

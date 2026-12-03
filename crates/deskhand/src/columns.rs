@@ -1,4 +1,5 @@
-//! Overview columns: header, relative width and cell text for each ticket attribute Zammad can show in a list.
+//! Overview columns: relative width and cell text for each ticket attribute Zammad can show in a list (the
+//! translated headers are in `ui/texts.slint`).
 
 use std::collections::HashMap;
 
@@ -10,31 +11,6 @@ use serde_json::Value;
 pub struct Catalogs {
     pub groups: HashMap<u64, Group>,
     pub priorities: HashMap<u64, Priority>,
-}
-
-/// Header text for a column. Custom fields show their attribute name until the object manager's labels are read.
-pub fn header(column: &str) -> String {
-    match column {
-        "number" => "#",
-        "title" => "Title",
-        "customer" => "Customer",
-        "organization" => "Organization",
-        "group" => "Group",
-        "owner" => "Owner",
-        "state" => "State",
-        "priority" => "Priority",
-        "created_at" => "Created",
-        "updated_at" => "Updated",
-        "last_contact_at" => "Last contact",
-        "last_contact_agent_at" => "Last agent contact",
-        "last_contact_customer_at" => "Last customer contact",
-        "pending_time" => "Pending till",
-        "escalation_at" => "Escalation",
-        "close_at" => "Closed",
-        "article_count" => "Articles",
-        other => other,
-    }
-    .to_owned()
 }
 
 /// The title takes the spare room; short values get less.
@@ -132,8 +108,7 @@ mod tests {
     }
 
     #[test]
-    fn unknown_columns_fall_back_to_their_name() {
-        assert_eq!(header("custom_field"), "custom_field");
+    fn title_takes_the_spare_room() {
         assert_eq!(weight("title"), 3.0);
     }
 }

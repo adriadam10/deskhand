@@ -1,5 +1,6 @@
 //! The ticket pane: fetches a ticket's articles and inline images, lays each article out with Blitz and paints only
-//! the tiles the list asks for (the visible ones), keeping a few painted tiles and dropping the rest.
+//! the tiles in view (from the scroll offset, as ListView recycles its rows), keeping a few painted and dropping the
+//! rest.
 //!
 //! Blitz documents are not `Send`, so they live on the UI thread; the network work runs on Tokio.
 
@@ -14,11 +15,13 @@ use deskhand_api::model::{Article, Ticket};
 use deskhand_html::{ArticleView, TILE_HEIGHT, inline_image_paths, plain_to_html, sanitize};
 use slint::{ComponentHandle, Model, ModelRc, SharedPixelBuffer, SharedString, VecModel};
 
-use crate::{App, MainWindow, ThreadRow};
+use crate::{App, MainWindow, Texts, ThreadRow};
 
 const HEADER_HEIGHT: f32 = 52.0;
-/// Painted tiles kept at once: a screen shows two or three; the rest are repainted when scrolled back to.
+/// Painted tiles kept at once: a screen shows two to four plus the margin; the rest are repainted when scrolled back to.
 const MAX_PAINTED: usize = 12;
+/// Painted above and below the visible span, so a short scroll does not show blank tiles.
+const MARGIN: f32 = TILE_HEIGHT;
 
 const ROW_HEADER: i32 = 0;
 const ROW_TILE: i32 = 1;
@@ -27,6 +30,8 @@ struct Thread {
     ticket_id: u64,
     views: Vec<ArticleView>,
     model: Rc<VecModel<ThreadRow>>,
+    /// Top of each row in the list, in logical pixels.
+    tops: Vec<f32>,
     /// Rows whose tile is painted, oldest first.
     painted: VecDeque<usize>,
     /// Article holding the selection, if any.
@@ -53,7 +58,7 @@ pub fn open(ui: &MainWindow, app: &Arc<App>, ticket_id: u64) {
     THREAD.with(|t| t.borrow_mut().take());
     ui.set_thread_rows(ModelRc::default());
     ui.set_thread_heading(SharedString::new());
-    ui.set_thread_status("Loading…".into());
+    ui.set_thread_status(ui.global::<Texts>().invoke_loading());
     let weak = ui.as_weak();
     app.runtime.spawn(async move {
         let result = fetch(&client, ticket_id).await;
@@ -63,7 +68,10 @@ pub fn open(ui: &MainWindow, app: &Arc<App>, ticket_id: u64) {
             }
             match result {
                 Ok((ticket, fetched)) => show(&ui, ticket, fetched),
-                Err(e) => ui.set_thread_status(format!("Could not load the ticket: {e}").into()),
+                Err(e) => ui.set_thread_status(
+                    ui.global::<Texts>()
+                        .invoke_ticket_failed(e.to_string().into()),
+                ),
             }
         });
     });
@@ -86,16 +94,25 @@ async fn fetch(client: &Client, ticket_id: u64) -> deskhand_api::Result<(Ticket,
         } else {
             plain_to_html(&article.body)
         };
-        let mut images = HashMap::new();
+        // All of an article's images at once: a mail with a dozen screenshots would otherwise wait for each in turn.
+        let mut downloads = tokio::task::JoinSet::new();
         for path in inline_image_paths(&html) {
             match image_ids(&path) {
-                Some((t, a, id)) => match client.attachment(t, a, id).await {
-                    Ok(bytes) => {
-                        images.insert(path, bytes);
-                    }
-                    Err(e) => eprintln!("deskhand: inline image {path}: {e}"),
-                },
+                Some((t, a, id)) => {
+                    let client = client.clone();
+                    downloads.spawn(async move { (client.attachment(t, a, id).await, path) });
+                }
                 None => eprintln!("deskhand: unexpected inline image path {path}"),
+            }
+        }
+        let mut images = HashMap::new();
+        while let Some(done) = downloads.join_next().await {
+            match done {
+                Ok((Ok(bytes), path)) => {
+                    images.insert(path, bytes);
+                }
+                Ok((Err(e), path)) => eprintln!("deskhand: inline image {path}: {e}"),
+                Err(e) => eprintln!("deskhand: inline image download failed: {e}"),
             }
         }
         fetched.push(Fetched {
@@ -126,7 +143,7 @@ fn show(ui: &MainWindow, ticket: Ticket, fetched: Vec<Fetched>) {
         push_rows(&mut rows, index, &f.article, &view);
         views.push(view);
     }
-    let total: f32 = rows.iter().map(|r| r.height).sum();
+    let (tops, total) = row_tops(&rows);
     let model = Rc::new(VecModel::from(rows));
     // Stored before the rows reach the UI: the list may create rows (and ask for their tiles) as soon as it gets them.
     THREAD.with(|t| {
@@ -134,6 +151,7 @@ fn show(ui: &MainWindow, ticket: Ticket, fetched: Vec<Fetched>) {
             ticket_id: ticket.id,
             views,
             model: model.clone(),
+            tops,
             painted: VecDeque::new(),
             selected: None,
         })
@@ -143,6 +161,36 @@ fn show(ui: &MainWindow, ticket: Ticket, fetched: Vec<Fetched>) {
     ui.set_thread_rows(ModelRc::from(model));
     // Oldest first, and the newest article in view.
     ui.set_thread_scroll_y(-(total - ui.get_thread_viewport_height()).max(0.0));
+    paint_visible(ui);
+}
+
+/// Top of each row and the total height.
+fn row_tops(rows: &[ThreadRow]) -> (Vec<f32>, f32) {
+    let mut y = 0.0;
+    let tops = rows
+        .iter()
+        .map(|r| {
+            let top = y;
+            y += r.height;
+            top
+        })
+        .collect();
+    (tops, y)
+}
+
+/// Rows overlapping `[top, bottom)`.
+fn rows_in(
+    tops: &[f32],
+    rows_height: impl Fn(usize) -> f32,
+    top: f32,
+    bottom: f32,
+) -> std::ops::Range<usize> {
+    let first = tops.partition_point(|&t| t <= top).saturating_sub(1);
+    let first = (first..tops.len())
+        .find(|&r| tops[r] + rows_height(r) > top)
+        .unwrap_or(tops.len());
+    let end = tops.partition_point(|&t| t < bottom);
+    first..end.max(first)
 }
 
 fn push_rows(rows: &mut Vec<ThreadRow>, index: usize, article: &Article, view: &ArticleView) {
@@ -176,16 +224,31 @@ fn body_width(ui: &MainWindow) -> f32 {
     ui.get_thread_body_width().max(200.0)
 }
 
-/// A tile row came into view: paint it, and drop the oldest painted tile beyond the cap.
-pub fn need_tile(row: usize) {
+/// The list scrolled or was resized: paint the tiles in view (plus a margin) that are not painted yet, and drop the
+/// oldest painted tiles beyond the cap.
+pub fn paint_visible(ui: &MainWindow) {
+    let top = -ui.get_thread_scroll_y() - MARGIN;
+    let bottom = -ui.get_thread_scroll_y() + ui.get_thread_viewport_height() + MARGIN;
     THREAD.with(|t| {
         let mut t = t.borrow_mut();
         let Some(thread) = t.as_mut() else { return };
-        paint_row(thread, row);
-        thread.painted.retain(|&r| r != row);
-        thread.painted.push_back(row);
+        let model = thread.model.clone();
+        let height = |r: usize| model.row_data(r).map_or(0.0, |d| d.height);
+        let visible = rows_in(&thread.tops, height, top, bottom);
+        for row in visible.clone() {
+            if thread.painted.contains(&row) {
+                continue;
+            }
+            if paint_row(thread, row) {
+                thread.painted.push_back(row);
+            }
+        }
+        // Oldest first, but never a tile still in view.
         while thread.painted.len() > MAX_PAINTED {
-            let Some(old) = thread.painted.pop_front() else {
+            let Some(pos) = thread.painted.iter().position(|r| !visible.contains(r)) else {
+                break;
+            };
+            let Some(old) = thread.painted.remove(pos) else {
                 break;
             };
             if let Some(mut data) = thread.model.row_data(old) {
@@ -196,21 +259,23 @@ pub fn need_tile(row: usize) {
     });
 }
 
-fn paint_row(thread: &mut Thread, row: usize) {
+/// Paints a tile row; false for a header row or a row that no longer exists.
+fn paint_row(thread: &mut Thread, row: usize) -> bool {
     let Some(mut data) = thread.model.row_data(row) else {
-        return;
+        return false;
     };
     if data.kind != ROW_TILE {
-        return;
+        return false;
     }
     let Some(view) = thread.views.get_mut(data.article as usize) else {
-        return;
+        return false;
     };
     let tile = view.paint_tile(data.tile as usize);
     let buffer =
         SharedPixelBuffer::<slint::Rgb8Pixel>::clone_from_slice(&tile.rgb, tile.width, tile.height);
     data.image = slint::Image::from_rgb8(buffer);
     thread.model.set_row_data(row, data);
+    true
 }
 
 /// Mouse down or drag over a tile: select text in that article, clearing any selection in another one.
@@ -315,9 +380,11 @@ pub fn width_changed(ui: &MainWindow) {
                             });
                         }
                     }
+                    thread.tops = row_tops(&rows).0;
                     thread.painted.clear();
                     thread.model.set_vec(rows);
                 });
+                paint_visible(&ui);
             },
         )
     });
@@ -339,5 +406,18 @@ mod tests {
             Some((12, 34, 56))
         );
         assert_eq!(image_ids("/api/v1/ticket_attachment/12/x/56"), None);
+    }
+
+    #[test]
+    fn rows_overlapping_a_span() {
+        // Rows 0..4 of height 52, 512, 512, 100 → tops 0, 52, 564, 1076.
+        let heights = [52.0, 512.0, 512.0, 100.0];
+        let tops = [0.0, 52.0, 564.0, 1076.0];
+        let h = |r: usize| heights[r];
+        assert_eq!(rows_in(&tops, h, 0.0, 10.0), 0..1);
+        assert_eq!(rows_in(&tops, h, 60.0, 600.0), 1..3);
+        assert_eq!(rows_in(&tops, h, 564.0, 565.0), 2..3);
+        assert_eq!(rows_in(&tops, h, -500.0, 5000.0), 0..4);
+        assert_eq!(rows_in(&tops, h, 2000.0, 3000.0), 4..4);
     }
 }

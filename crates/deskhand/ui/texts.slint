@@ -1,0 +1,101 @@
+// Interface text that Rust builds (statuses, errors, column headers), translated here with the rest: @tr only works in
+// .slint files, and keeping every string in one catalogue lets the bundled .po files cover the whole app.
+export global Texts {
+    public pure function loading() -> string {
+        @tr("Loading…")
+    }
+
+    public pure function views-failed(error: string) -> string {
+        @tr("Could not load the views: {}", error)
+    }
+
+    public pure function view-failed(error: string) -> string {
+        @tr("Could not load the view: {}", error)
+    }
+
+    public pure function ticket-failed(error: string) -> string {
+        @tr("Could not load the ticket: {}", error)
+    }
+
+    // An account problem (Problem in src/account.rs): its kind, and the detail the system gave, untranslated.
+    public pure function account-problem(kind: string, detail: string) -> string {
+        if kind == "needs-agent" {
+            return @tr("The token needs the ticket.agent permission.");
+        }
+        if kind == "rejected" {
+            return @tr("Zammad rejected the token: check it, or create a new one.");
+        }
+        if kind == "unreachable" {
+            return @tr("Could not reach Zammad at that address ({}).", detail);
+        }
+        if kind == "keyring-unavailable" {
+            return @tr("The system keyring is not available: {}", detail);
+        }
+        if kind == "keyring-read" {
+            return @tr("Could not read the token from the system keyring: {}", detail);
+        }
+        if kind == "keyring-save" {
+            return @tr("Could not save the token in the system keyring: {}", detail);
+        }
+        if kind == "keyring-remove" {
+            return @tr("Could not remove the token from the system keyring: {}", detail);
+        }
+        detail
+    }
+
+    // Header of a ticket list column; custom fields keep their attribute name.
+    public pure function column(name: string) -> string {
+        if name == "number" {
+            return "#";
+        }
+        if name == "title" {
+            return @tr("Title");
+        }
+        if name == "customer" {
+            return @tr("Customer");
+        }
+        if name == "organization" {
+            return @tr("Organization");
+        }
+        if name == "group" {
+            return @tr("Group");
+        }
+        if name == "owner" {
+            return @tr("Owner");
+        }
+        if name == "state" {
+            return @tr("State");
+        }
+        if name == "priority" {
+            return @tr("Priority");
+        }
+        if name == "created_at" {
+            return @tr("Created");
+        }
+        if name == "updated_at" {
+            return @tr("Updated");
+        }
+        if name == "last_contact_at" {
+            return @tr("Last contact");
+        }
+        if name == "last_contact_agent_at" {
+            return @tr("Last agent contact");
+        }
+        if name == "last_contact_customer_at" {
+            return @tr("Last customer contact");
+        }
+        if name == "pending_time" {
+            return @tr("Pending till");
+        }
+        if name == "escalation_at" {
+            return @tr("Escalation");
+        }
+        if name == "close_at" {
+            return @tr("Closed");
+        }
+        if name == "article_count" {
+            return @tr("Articles");
+        }
+        name
+    }
+}

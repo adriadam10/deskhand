@@ -1,0 +1,213 @@
+# Spanish translation of deskhand.
+# Regenerate the template with `slint-tr-extractor -d deskhand -o deskhand.pot crates/deskhand/ui/*.slint` and
+# merge it here with `msgmerge --update`.
+msgid ""
+msgstr ""
+"Project-Id-Version: deskhand\n"
+"POT-Creation-Date: 2026-12-03 08:35+0000\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: crates/deskhand/ui/account-menu.slint:83
+msgctxt "AccountMenu"
+msgid "Disconnect"
+msgstr "Desconectar"
+
+#: crates/deskhand/ui/account-menu.slint:90
+msgctxt "AccountMenu"
+msgid "Quit"
+msgstr "Salir"
+
+#: crates/deskhand/ui/login.slint:21
+msgctxt "LoginPage"
+msgid "Connect to Zammad"
+msgstr "Conectar con Zammad"
+
+#: crates/deskhand/ui/login.slint:27
+msgctxt "LoginPage"
+msgid "Zammad address"
+msgstr "Dirección de Zammad"
+
+#: crates/deskhand/ui/login.slint:40
+msgctxt "LoginPage"
+msgid "Personal access token"
+msgstr "Token de acceso personal"
+
+#: crates/deskhand/ui/login.slint:53
+msgctxt "LoginPage"
+msgid ""
+"Create it in Zammad, under your profile, in Token Access, with the "
+"ticket.agent permission."
+msgstr ""
+"Créalo en Zammad, en tu perfil, en Token de acceso, con el permiso "
+"ticket.agent."
+
+#: crates/deskhand/ui/login.slint:74
+msgctxt "LoginPage"
+msgid "Create token"
+msgstr "Crear token"
+
+#: crates/deskhand/ui/login.slint:82
+msgctxt "LoginPage"
+msgid "Connect"
+msgstr "Conectar"
+
+#: crates/deskhand/ui/main-window.slint:143
+msgctxt "MainWindow"
+msgid "No tickets in this view."
+msgstr "No hay tickets en esta vista."
+
+#: crates/deskhand/ui/main-window.slint:166
+msgctxt "MainWindow"
+msgid "Select a ticket."
+msgstr "Elige un ticket."
+
+#: crates/deskhand/ui/texts.slint:5
+msgctxt "Texts"
+msgid "Loading…"
+msgstr "Cargando…"
+
+#: crates/deskhand/ui/texts.slint:9
+msgctxt "Texts"
+msgid "Could not load the views: {}"
+msgstr "No se han podido cargar las vistas: {}"
+
+#: crates/deskhand/ui/texts.slint:13
+msgctxt "Texts"
+msgid "Could not load the view: {}"
+msgstr "No se ha podido cargar la vista: {}"
+
+#: crates/deskhand/ui/texts.slint:17
+msgctxt "Texts"
+msgid "Could not load the ticket: {}"
+msgstr "No se ha podido cargar el ticket: {}"
+
+#: crates/deskhand/ui/texts.slint:23
+msgctxt "Texts"
+msgid "The token needs the ticket.agent permission."
+msgstr "El token necesita el permiso ticket.agent."
+
+#: crates/deskhand/ui/texts.slint:26
+msgctxt "Texts"
+msgid "Zammad rejected the token: check it, or create a new one."
+msgstr "Zammad ha rechazado el token: revísalo o crea uno nuevo."
+
+#: crates/deskhand/ui/texts.slint:29
+msgctxt "Texts"
+msgid "Could not reach Zammad at that address ({})."
+msgstr "No se ha podido conectar con Zammad en esa dirección ({})."
+
+#: crates/deskhand/ui/texts.slint:32
+msgctxt "Texts"
+msgid "The system keyring is not available: {}"
+msgstr "El llavero del sistema no está disponible: {}"
+
+#: crates/deskhand/ui/texts.slint:35
+msgctxt "Texts"
+msgid "Could not read the token from the system keyring: {}"
+msgstr "No se ha podido leer el token del llavero del sistema: {}"
+
+#: crates/deskhand/ui/texts.slint:38
+msgctxt "Texts"
+msgid "Could not save the token in the system keyring: {}"
+msgstr "No se ha podido guardar el token en el llavero del sistema: {}"
+
+#: crates/deskhand/ui/texts.slint:41
+msgctxt "Texts"
+msgid "Could not remove the token from the system keyring: {}"
+msgstr "No se ha podido borrar el token del llavero del sistema: {}"
+
+#: crates/deskhand/ui/texts.slint:52
+msgctxt "Texts"
+msgid "Title"
+msgstr "Título"
+
+#: crates/deskhand/ui/texts.slint:55
+msgctxt "Texts"
+msgid "Customer"
+msgstr "Cliente"
+
+#: crates/deskhand/ui/texts.slint:58
+msgctxt "Texts"
+msgid "Organization"
+msgstr "Organización"
+
+#: crates/deskhand/ui/texts.slint:61
+msgctxt "Texts"
+msgid "Group"
+msgstr "Grupo"
+
+#: crates/deskhand/ui/texts.slint:64
+msgctxt "Texts"
+msgid "Owner"
+msgstr "Propietario"
+
+#: crates/deskhand/ui/texts.slint:67
+msgctxt "Texts"
+msgid "State"
+msgstr "Estado"
+
+#: crates/deskhand/ui/texts.slint:70
+msgctxt "Texts"
+msgid "Priority"
+msgstr "Prioridad"
+
+#: crates/deskhand/ui/texts.slint:73
+msgctxt "Texts"
+msgid "Created"
+msgstr "Creado"
+
+#: crates/deskhand/ui/texts.slint:76
+msgctxt "Texts"
+msgid "Updated"
+msgstr "Actualizado"
+
+#: crates/deskhand/ui/texts.slint:79
+msgctxt "Texts"
+msgid "Last contact"
+msgstr "Último contacto"
+
+#: crates/deskhand/ui/texts.slint:82
+msgctxt "Texts"
+msgid "Last agent contact"
+msgstr "Último contacto del agente"
+
+#: crates/deskhand/ui/texts.slint:85
+msgctxt "Texts"
+msgid "Last customer contact"
+msgstr "Último contacto del cliente"
+
+#: crates/deskhand/ui/texts.slint:88
+msgctxt "Texts"
+msgid "Pending till"
+msgstr "Pendiente hasta"
+
+#: crates/deskhand/ui/texts.slint:91
+msgctxt "Texts"
+msgid "Escalation"
+msgstr "Escalado"
+
+#: crates/deskhand/ui/texts.slint:94
+msgctxt "Texts"
+msgid "Closed"
+msgstr "Cerrado"
+
+#: crates/deskhand/ui/texts.slint:97
+msgctxt "Texts"
+msgid "Articles"
+msgstr "Artículos"
+
+#: crates/deskhand/ui/ticket-view.slint:102
+msgctxt "TicketView"
+msgid "Internal note"
+msgstr "Nota interna"
+
+#: crates/deskhand/ui/ticket-view.slint:108
+msgctxt "TicketView"
+msgid "{n} remote image blocked"
+msgid_plural "{n} remote images blocked"
+msgstr[0] "{n} imagen remota bloqueada"
+msgstr[1] "{n} imágenes remotas bloqueadas"

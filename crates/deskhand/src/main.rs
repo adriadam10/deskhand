@@ -61,7 +61,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         match account::load_token(&saved.url) {
             Ok(Some(token)) => connect(&ui, &app, saved.url, token, false),
             Ok(None) => {}
-            Err(e) => ui.set_login_error(e.into()),
+            Err(e) => ui.set_login_error(problem_text(&ui, &e)),
         }
     }
 
@@ -123,7 +123,8 @@ fn wire_callbacks(ui: &MainWindow, app: &Arc<App>) {
             let weak = weak.clone();
             app_c.runtime.spawn_blocking(move || {
                 if let Err(e) = account::delete_token(&url) {
-                    let _ = weak.upgrade_in_event_loop(move |ui| ui.set_login_error(e.into()));
+                    let _ = weak
+                        .upgrade_in_event_loop(move |ui| ui.set_login_error(problem_text(&ui, &e)));
                 }
             });
         }
@@ -157,7 +158,12 @@ fn wire_callbacks(ui: &MainWindow, app: &Arc<App>) {
             ticket_view::open(&ui, &app_c, id as u64);
         }
     });
-    ui.on_thread_need_tile(|row| ticket_view::need_tile(row as usize));
+    let weak = ui.as_weak();
+    ui.on_thread_view_changed(move || {
+        if let Some(ui) = weak.upgrade() {
+            ticket_view::paint_visible(&ui);
+        }
+    });
     ui.on_thread_pointer(|row, kind, x, y| ticket_view::pointer(row as usize, &kind, x, y));
     ui.on_thread_select_all(ticket_view::select_all);
     let weak = ui.as_weak();
@@ -186,7 +192,7 @@ fn connect(ui: &MainWindow, app: &Arc<App>, url: String, token: String, remember
         if remember && let Ok(_) = &result {
             let (u, t) = (url.clone(), token.clone());
             let saved = tokio::task::spawn_blocking(move || account::save_token(&u, &t)).await;
-            if let Err(e) = saved.unwrap_or_else(|e| Err(e.to_string())) {
+            if let Err(e) = saved.unwrap_or_else(|e| Err(account::Problem::Other(e.to_string()))) {
                 result = Err(e);
             }
         }
@@ -207,10 +213,16 @@ fn connect(ui: &MainWindow, app: &Arc<App>, url: String, token: String, remember
                         app_c.save_config();
                     }
                 }
-                Err(e) => ui.set_login_error(e.into()),
+                Err(e) => ui.set_login_error(problem_text(&ui, &e)),
             }
         });
     });
+}
+
+/// An account problem in the interface's language.
+fn problem_text(ui: &MainWindow, problem: &account::Problem) -> slint::SharedString {
+    ui.global::<Texts>()
+        .invoke_account_problem(problem.kind().into(), problem.detail().into())
 }
 
 fn show_connected(ui: &MainWindow, url: &str, me: &User) {
