@@ -16,6 +16,11 @@ export struct ThreadRow {
     attachments: string,
     image: image,
     height: length,
+    // Tile rows: width of the article's content (more than the pane when something did not fit), its horizontal
+    // scroll, and whether this is its last tile (which carries the scroll bar).
+    content-width: length,
+    offset-x: length,
+    last: bool,
 }
 
 export component TicketView inherits Rectangle {
@@ -28,6 +33,8 @@ export component TicketView inherits Rectangle {
     // The visible span changed (scroll or resize).
     callback view-changed();
     callback pointer(row: int, kind: string, x: length, y: length);
+    // Scroll an article sideways: its new offset (Rust clamps it and applies it to all its tiles).
+    callback hscroll(row: int, offset: length);
     callback copy();
     callback select-all();
 
@@ -122,10 +129,12 @@ export component TicketView inherits Rectangle {
                     x: 16px;
                     width: root.body-width;
                     background: white;
+                    clip: true;
 
                     Image {
                         source: row.image;
-                        width: root.body-width;
+                        x: -row.offset-x;
+                        width: row.content-width;
                         height: row.height;
                         image-rendering: pixelated;
                     }
@@ -135,12 +144,57 @@ export component TicketView inherits Rectangle {
                         pointer-event(e) => {
                             if e.kind == PointerEventKind.down && e.button == PointerEventButton.left {
                                 keys.focus();
-                                root.pointer(i, "down", self.mouse-x, self.mouse-y);
+                                root.pointer(i, "down", self.mouse-x + row.offset-x, self.mouse-y);
                             }
                         }
                         moved => {
                             if self.pressed {
-                                root.pointer(i, "move", self.mouse-x, self.mouse-y);
+                                root.pointer(i, "move", self.mouse-x + row.offset-x, self.mouse-y);
+                            }
+                        }
+                        // A wide article scrolls sideways with a horizontal swipe or Shift + wheel; anything else
+                        // goes on to the list.
+                        scroll-event(e) => {
+                            if row.content-width <= root.body-width {
+                                return reject;
+                            }
+                            if e.delta-x != 0 {
+                                root.hscroll(i, row.offset-x - e.delta-x);
+                                return accept;
+                            }
+                            if e.modifiers.shift {
+                                root.hscroll(i, row.offset-x - e.delta-y);
+                                return accept;
+                            }
+                            reject
+                        }
+                    }
+
+                    // Scroll bar of a wide article, under its last tile; it can be dragged.
+                    if row.last && row.content-width > root.body-width: Rectangle {
+                        y: parent.height - 10px;
+                        height: 10px;
+
+                        Rectangle {
+                            x: row.offset-x / row.content-width * root.body-width;
+                            y: 3px;
+                            width: root.body-width * root.body-width / row.content-width;
+                            height: 5px;
+                            border-radius: 2.5px;
+                            background: bar.has-hover || bar.pressed ? #606060 : #a0a0a0;
+                        }
+
+                        bar := TouchArea {
+                            property <length> start-offset;
+                            pointer-event(e) => {
+                                if e.kind == PointerEventKind.down {
+                                    self.start-offset = row.offset-x;
+                                }
+                            }
+                            moved => {
+                                if self.pressed {
+                                    root.hscroll(i, self.start-offset + (self.mouse-x - self.pressed-x) * row.content-width / root.body-width);
+                                }
                             }
                         }
                     }

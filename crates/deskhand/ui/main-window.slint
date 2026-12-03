@@ -64,6 +64,7 @@ export component MainWindow inherits Window {
     in-out property <length> thread-viewport-height: 600px;
     callback thread-view-changed();
     callback thread-pointer(row: int, kind: string, x: length, y: length);
+    callback thread-hscroll(row: int, offset: length);
     callback thread-width-changed();
     callback thread-copy();
     callback thread-select-all();
@@ -170,6 +171,9 @@ export component MainWindow inherits Window {
             }
             pointer(row, kind, x, y) => {
                 root.thread-pointer(row, kind, x, y);
+            }
+            hscroll(row, offset) => {
+                root.thread-hscroll(row, offset);
             }
             copy => {
                 root.thread-copy();

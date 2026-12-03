@@ -4,7 +4,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: deskhand\n"
-"POT-Creation-Date: 2026-12-03 08:35+0000\n"
+"POT-Creation-Date: 2026-12-03 10:07+0000\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -55,12 +55,12 @@ msgctxt "LoginPage"
 msgid "Connect"
 msgstr "Conectar"
 
-#: crates/deskhand/ui/main-window.slint:143
+#: crates/deskhand/ui/main-window.slint:144
 msgctxt "MainWindow"
 msgid "No tickets in this view."
 msgstr "No hay tickets en esta vista."
 
-#: crates/deskhand/ui/main-window.slint:166
+#: crates/deskhand/ui/main-window.slint:167
 msgctxt "MainWindow"
 msgid "Select a ticket."
 msgstr "Elige un ticket."
@@ -120,92 +120,142 @@ msgctxt "Texts"
 msgid "Could not remove the token from the system keyring: {}"
 msgstr "No se ha podido borrar el token del llavero del sistema: {}"
 
-#: crates/deskhand/ui/texts.slint:52
+#: crates/deskhand/ui/texts.slint:51
+msgctxt "State"
+msgid "new"
+msgstr "nuevo"
+
+#: crates/deskhand/ui/texts.slint:54
+msgctxt "State"
+msgid "open"
+msgstr "abierto"
+
+#: crates/deskhand/ui/texts.slint:57
+msgctxt "State"
+msgid "pending reminder"
+msgstr "recordatorio pendiente"
+
+#: crates/deskhand/ui/texts.slint:60
+msgctxt "State"
+msgid "pending close"
+msgstr "cierre pendiente"
+
+#: crates/deskhand/ui/texts.slint:63
+msgctxt "State"
+msgid "closed"
+msgstr "cerrado"
+
+#: crates/deskhand/ui/texts.slint:66
+msgctxt "State"
+msgid "merged"
+msgstr "fusionado"
+
+#: crates/deskhand/ui/texts.slint:69
+msgctxt "State"
+msgid "removed"
+msgstr "eliminado"
+
+#: crates/deskhand/ui/texts.slint:74
+msgctxt "Priority"
+msgid "1 low"
+msgstr "1 baja"
+
+#: crates/deskhand/ui/texts.slint:77
+msgctxt "Priority"
+msgid "2 normal"
+msgstr "2 normal"
+
+#: crates/deskhand/ui/texts.slint:80
+msgctxt "Priority"
+msgid "3 high"
+msgstr "3 alta"
+
+#: crates/deskhand/ui/texts.slint:92
 msgctxt "Texts"
 msgid "Title"
 msgstr "Título"
 
-#: crates/deskhand/ui/texts.slint:55
+#: crates/deskhand/ui/texts.slint:95
 msgctxt "Texts"
 msgid "Customer"
 msgstr "Cliente"
 
-#: crates/deskhand/ui/texts.slint:58
+#: crates/deskhand/ui/texts.slint:98
 msgctxt "Texts"
 msgid "Organization"
 msgstr "Organización"
 
-#: crates/deskhand/ui/texts.slint:61
+#: crates/deskhand/ui/texts.slint:101
 msgctxt "Texts"
 msgid "Group"
 msgstr "Grupo"
 
-#: crates/deskhand/ui/texts.slint:64
+#: crates/deskhand/ui/texts.slint:104
 msgctxt "Texts"
 msgid "Owner"
 msgstr "Propietario"
 
-#: crates/deskhand/ui/texts.slint:67
+#: crates/deskhand/ui/texts.slint:107
 msgctxt "Texts"
 msgid "State"
 msgstr "Estado"
 
-#: crates/deskhand/ui/texts.slint:70
+#: crates/deskhand/ui/texts.slint:110
 msgctxt "Texts"
 msgid "Priority"
 msgstr "Prioridad"
 
-#: crates/deskhand/ui/texts.slint:73
+#: crates/deskhand/ui/texts.slint:113
 msgctxt "Texts"
 msgid "Created"
 msgstr "Creado"
 
-#: crates/deskhand/ui/texts.slint:76
+#: crates/deskhand/ui/texts.slint:116
 msgctxt "Texts"
 msgid "Updated"
 msgstr "Actualizado"
 
-#: crates/deskhand/ui/texts.slint:79
+#: crates/deskhand/ui/texts.slint:119
 msgctxt "Texts"
 msgid "Last contact"
 msgstr "Último contacto"
 
-#: crates/deskhand/ui/texts.slint:82
+#: crates/deskhand/ui/texts.slint:122
 msgctxt "Texts"
 msgid "Last agent contact"
 msgstr "Último contacto del agente"
 
-#: crates/deskhand/ui/texts.slint:85
+#: crates/deskhand/ui/texts.slint:125
 msgctxt "Texts"
 msgid "Last customer contact"
 msgstr "Último contacto del cliente"
 
-#: crates/deskhand/ui/texts.slint:88
+#: crates/deskhand/ui/texts.slint:128
 msgctxt "Texts"
 msgid "Pending till"
 msgstr "Pendiente hasta"
 
-#: crates/deskhand/ui/texts.slint:91
+#: crates/deskhand/ui/texts.slint:131
 msgctxt "Texts"
 msgid "Escalation"
 msgstr "Escalado"
 
-#: crates/deskhand/ui/texts.slint:94
+#: crates/deskhand/ui/texts.slint:134
 msgctxt "Texts"
 msgid "Closed"
 msgstr "Cerrado"
 
-#: crates/deskhand/ui/texts.slint:97
+#: crates/deskhand/ui/texts.slint:137
 msgctxt "Texts"
 msgid "Articles"
 msgstr "Artículos"
 
-#: crates/deskhand/ui/ticket-view.slint:102
+#: crates/deskhand/ui/ticket-view.slint:109
 msgctxt "TicketView"
 msgid "Internal note"
 msgstr "Nota interna"
 
-#: crates/deskhand/ui/ticket-view.slint:108
+#: crates/deskhand/ui/ticket-view.slint:115
 msgctxt "TicketView"
 msgid "{n} remote image blocked"
 msgid_plural "{n} remote images blocked"

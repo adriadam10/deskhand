@@ -167,6 +167,12 @@ fn wire_callbacks(ui: &MainWindow, app: &Arc<App>) {
         }
     });
     ui.on_thread_pointer(|row, kind, x, y| ticket_view::pointer(row as usize, &kind, x, y));
+    let weak = ui.as_weak();
+    ui.on_thread_hscroll(move |row, offset| {
+        if let Some(ui) = weak.upgrade() {
+            ticket_view::hscroll(&ui, row as usize, offset);
+        }
+    });
     ui.on_thread_select_all(ticket_view::select_all);
     let weak = ui.as_weak();
     ui.on_thread_copy(move || {

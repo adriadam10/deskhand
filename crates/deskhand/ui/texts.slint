@@ -43,6 +43,46 @@ export global Texts {
         detail
     }
 
+    // A list cell: Zammad's built-in state and priority names in the interface's language; anything else (custom
+    // states, names an admin changed) as it is.
+    public pure function cell(column: string, value: string) -> string {
+        if column == "state" {
+            if value == "new" {
+                return @tr("State" => "new");
+            }
+            if value == "open" {
+                return @tr("State" => "open");
+            }
+            if value == "pending reminder" {
+                return @tr("State" => "pending reminder");
+            }
+            if value == "pending close" {
+                return @tr("State" => "pending close");
+            }
+            if value == "closed" {
+                return @tr("State" => "closed");
+            }
+            if value == "merged" {
+                return @tr("State" => "merged");
+            }
+            if value == "removed" {
+                return @tr("State" => "removed");
+            }
+        }
+        if column == "priority" {
+            if value == "1 low" {
+                return @tr("Priority" => "1 low");
+            }
+            if value == "2 normal" {
+                return @tr("Priority" => "2 normal");
+            }
+            if value == "3 high" {
+                return @tr("Priority" => "3 high");
+            }
+        }
+        value
+    }
+
     // Header of a ticket list column; custom fields keep their attribute name.
     public pure function column(name: string) -> string {
         if name == "number" {

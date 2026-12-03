@@ -25,16 +25,18 @@ pub fn start(ui: &MainWindow, app: &Arc<App>) {
     };
     let (weak, app_c) = (ui.as_weak(), app.clone());
     app.runtime.spawn(async move {
-        let (groups, priorities) = tokio::join!(client.groups(), client.priorities());
-        match (groups, priorities) {
-            (Ok(groups), Ok(priorities)) => {
+        let (groups, priorities, states) =
+            tokio::join!(client.groups(), client.priorities(), client.states());
+        match (groups, priorities, states) {
+            (Ok(groups), Ok(priorities), Ok(states)) => {
                 *app_c.catalogs.lock().unwrap() = Catalogs {
                     groups: groups.into_iter().map(|g| (g.id, g)).collect(),
                     priorities: priorities.into_iter().map(|p| (p.id, p)).collect(),
+                    states: states.into_iter().map(|s| (s.id, s)).collect(),
                 };
             }
-            (Err(e), _) | (_, Err(e)) => {
-                eprintln!("deskhand: could not load groups and priorities: {e}")
+            (Err(e), _, _) | (_, Err(e), _) | (_, _, Err(e)) => {
+                eprintln!("deskhand: could not load groups, priorities and states: {e}")
             }
         }
         let _ = weak.upgrade_in_event_loop(move |ui| refresh_overviews(&ui, &app_c, true));
@@ -145,7 +147,11 @@ fn show_page(ui: &MainWindow, page: &OverviewPage, catalogs: &Catalogs) {
             cells: ModelRc::from(Rc::new(VecModel::from(
                 page.columns
                     .iter()
-                    .map(|c| SharedString::from(columns::cell(c, t, page, catalogs)))
+                    .map(|c| {
+                        let value = columns::cell(c, t, page, catalogs);
+                        ui.global::<Texts>()
+                            .invoke_cell(c.as_str().into(), value.into())
+                    })
                     .collect::<Vec<_>>(),
             ))),
         })

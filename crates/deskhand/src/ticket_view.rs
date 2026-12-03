@@ -204,20 +204,49 @@ fn push_rows(rows: &mut Vec<ThreadRow>, index: usize, article: &Article, view: &
         internal: article.internal,
         blocked: view.blocked_count() as i32,
         attachments: SharedString::new(),
-        image: slint::Image::default(),
         height: HEADER_HEIGHT,
+        ..Default::default()
     };
     rows.push(header);
-    let height = view.height();
-    for tile in 0..view.tile_count() {
+    push_tiles(rows, index, view);
+}
+
+fn push_tiles(rows: &mut Vec<ThreadRow>, index: usize, view: &ArticleView) {
+    let (height, count) = (view.height(), view.tile_count());
+    for tile in 0..count {
         rows.push(ThreadRow {
             kind: ROW_TILE,
             article: index as i32,
             tile: tile as i32,
             height: TILE_HEIGHT.min(height - tile as f32 * TILE_HEIGHT).max(1.0),
+            content_width: view.content_width(),
+            last: tile + 1 == count,
             ..Default::default()
         });
     }
+}
+
+/// Scrolls an article sideways to `offset` (clamped to its content), on every tile of it.
+pub fn hscroll(ui: &MainWindow, row: usize, offset: f32) {
+    let width = body_width(ui);
+    THREAD.with(|t| {
+        let t = t.borrow();
+        let Some(thread) = t.as_ref() else { return };
+        let Some(data) = thread.model.row_data(row) else {
+            return;
+        };
+        let offset = offset.clamp(0.0, (data.content_width - width).max(0.0));
+        for r in 0..thread.model.row_count() {
+            if let Some(mut d) = thread.model.row_data(r)
+                && d.kind == ROW_TILE
+                && d.article == data.article
+                && d.offset_x != offset
+            {
+                d.offset_x = offset;
+                thread.model.set_row_data(r, d);
+            }
+        }
+    });
 }
 
 fn body_width(ui: &MainWindow) -> f32 {
@@ -367,18 +396,7 @@ pub fn width_changed(ui: &MainWindow) {
                         if let Some(header) = headers.get(index) {
                             rows.push(header.clone());
                         }
-                        let height = view.height();
-                        for tile in 0..view.tile_count() {
-                            rows.push(ThreadRow {
-                                kind: ROW_TILE,
-                                article: index as i32,
-                                tile: tile as i32,
-                                height: TILE_HEIGHT
-                                    .min(height - tile as f32 * TILE_HEIGHT)
-                                    .max(1.0),
-                                ..Default::default()
-                            });
-                        }
+                        push_tiles(&mut rows, index, view);
                     }
                     thread.tops = row_tops(&rows).0;
                     thread.painted.clear();

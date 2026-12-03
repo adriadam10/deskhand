@@ -3,14 +3,16 @@
 
 use std::collections::HashMap;
 
-use deskhand_api::model::{Group, OverviewPage, Priority, Ticket};
+use deskhand_api::model::{Group, OverviewPage, Priority, State, Ticket};
 use serde_json::Value;
 
-/// Catalogs that turn ids into names; overview pages bring users, organizations and states, not these.
+/// Catalogs that turn ids into names. Overview pages bring users and organizations; states only for some agents
+/// (an admin gets them, a plain agent does not), so the state catalog is the fallback.
 #[derive(Default)]
 pub struct Catalogs {
     pub groups: HashMap<u64, Group>,
     pub priorities: HashMap<u64, Priority>,
+    pub states: HashMap<u64, State>,
 }
 
 /// The title takes the spare room; short values get less.
@@ -59,6 +61,7 @@ pub fn cell(column: &str, ticket: &Ticket, page: &OverviewPage, catalogs: &Catal
         "state" => page
             .states
             .get(&ticket.state_id)
+            .or_else(|| catalogs.states.get(&ticket.state_id))
             .map(|s| s.name.clone())
             .unwrap_or_default(),
         "priority" => catalogs

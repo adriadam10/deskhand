@@ -19,8 +19,14 @@ use crate::net::{BASE_URL, InlineOnly};
 /// Tile height in logical pixels.
 pub const TILE_HEIGHT: f32 = 512.0;
 /// Emails are written for a white page: they are painted on white in dark mode too, as mail clients do.
-const EXTRA_CSS: &str =
-    "img { max-width: 100%; } body { font-family: sans-serif; font-size: 14px; margin: 8px; }";
+/// Fixed widths (a 600 px signature, a report table) are made to fit the pane: `!important` in the user-agent sheet
+/// wins over the email's own styles and width attributes. What still does not fit (a table with many columns)
+/// scrolls sideways in the app, from [`ArticleView::content_width`].
+const EXTRA_CSS: &str = "body { font-family: sans-serif; font-size: 14px; margin: 8px; overflow-wrap: break-word; } \
+    img, div, p, blockquote, center { max-width: 100% !important; box-sizing: border-box; } \
+    img { height: auto !important; } \
+    table { width: auto !important; } \
+    pre { white-space: pre-wrap !important; }";
 
 /// Opaque RGB pixels of one tile, `width * height * 3` bytes.
 pub struct Tile {
@@ -79,6 +85,16 @@ impl ArticleView {
         self.doc.root_element().final_layout().size.height
     }
 
+    /// Width of the laid out content, in logical pixels: the layout width, or more when something did not fit.
+    pub fn content_width(&self) -> f32 {
+        // CSSOM's scrollWidth of the root: the whole content, overflow included.
+        self.doc
+            .root_element()
+            .scroll_width()
+            .max(self.width)
+            .ceil()
+    }
+
     pub fn tile_count(&self) -> usize {
         (self.height() / TILE_HEIGHT).ceil().max(1.0) as usize
     }
@@ -88,10 +104,11 @@ impl ArticleView {
         self.provider.blocked.load(Ordering::Relaxed)
     }
 
-    /// Paints tile `index` (logical y from `index * TILE_HEIGHT`), selection highlight included.
+    /// Paints tile `index` (logical y from `index * TILE_HEIGHT`), selection highlight included, as wide as the
+    /// content.
     pub fn paint_tile(&mut self, index: usize) -> Tile {
         let top = index as f32 * TILE_HEIGHT;
-        let width = (self.width * self.scale) as u32;
+        let width = (self.content_width() * self.scale) as u32;
         let tile_h = TILE_HEIGHT.min(self.height() - top).max(1.0);
         let height = (tile_h * self.scale).ceil() as u32;
         self.doc.set_viewport_scroll(blitz_dom::Point {
@@ -158,5 +175,26 @@ mod tests {
         // Not all white: the text was painted.
         assert!(tile.rgb.iter().any(|&b| b < 128));
         assert_eq!(view.blocked_count(), 1);
+    }
+
+    #[test]
+    fn fixed_widths_fit_and_what_cannot_widens_the_content() {
+        // A 600 px signature table and a 900 px image fit a 400 px pane.
+        let html = sanitize(
+            r#"<table width="600" style="width:600px"><tr><td>Signature with a long line of text</td></tr></table>
+               <div style="width:900px">wide block of text</div>"#,
+        );
+        let mut view = ArticleView::new(&html, HashMap::new(), 400.0, 1.0);
+        assert_eq!(view.content_width(), 400.0);
+        assert_eq!(view.paint_tile(0).width, 400);
+
+        // Twenty columns of unbreakable numbers cannot.
+        let row: String = (0..20)
+            .map(|i| format!("<td>{}</td>", 1_000_000 + i))
+            .collect();
+        let html = sanitize(&format!("<table><tr>{row}</tr></table>"));
+        let mut view = ArticleView::new(&html, HashMap::new(), 400.0, 1.0);
+        assert!(view.content_width() > 600.0, "{}", view.content_width());
+        assert_eq!(view.paint_tile(0).width as f32, view.content_width());
     }
 }
