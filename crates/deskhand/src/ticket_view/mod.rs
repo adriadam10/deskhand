@@ -20,7 +20,7 @@ use crate::{App, MainWindow, Texts, ThreadRow};
 mod answer;
 mod select;
 
-pub use answer::{answered, article};
+pub use answer::{Answer, answered, article};
 pub use select::{pointer, select_all, selected_text};
 
 const HEADER_HEIGHT: f32 = 52.0;

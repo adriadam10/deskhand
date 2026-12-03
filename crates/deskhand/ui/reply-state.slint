@@ -23,6 +23,8 @@ export global Reply {
     in property <int> reset-cursor;
     in-out property <bool> preview;
     in property <image> preview-image;
+    // Size of the painted preview: drawn as it is (no stretching), scrolling sideways when wider than the editor.
+    in property <length> preview-width;
     in property <length> preview-height;
     in property <bool> has-signature;
     in-out property <bool> signature;

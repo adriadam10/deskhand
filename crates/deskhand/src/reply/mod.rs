@@ -17,7 +17,7 @@ use std::sync::Arc;
 
 use slint::ComponentHandle;
 
-pub use editor::{closed, thread_loaded};
+pub use editor::{closed, instance_loaded, thread_loaded};
 pub use persist::flush;
 
 use crate::{App, MainWindow, Reply};

@@ -296,3 +296,17 @@ fn reply_buttons_send_menu_and_keys_reach_rust() {
         ]
     );
 }
+
+#[test]
+fn opening_the_editor_on_a_quote_types_after_it() {
+    use crate::Reply;
+    let ui = window();
+    with_sidebar(&ui);
+    let reply = ui.global::<Reply>();
+    reply.set_available(true);
+    // As `editor::start` does with a selection: the text first, then the editor opens.
+    reply.set_text("> quoted\n\n".into());
+    reply.set_open(true);
+    press(&ui, "x");
+    assert_eq!(reply.get_text(), "> quoted\n\nx");
+}

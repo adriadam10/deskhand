@@ -60,7 +60,10 @@ pub fn start(ui: &MainWindow, app: &Arc<App>) {
             }
             Err(e) => eprintln!("deskhand: could not load the instance settings: {e}"),
         }
-        let _ = weak.upgrade_in_event_loop(move |ui| refresh_overviews(&ui, &app_c, true));
+        let _ = weak.upgrade_in_event_loop(move |ui| {
+            crate::reply::instance_loaded(&ui, &app_c);
+            refresh_overviews(&ui, &app_c, true)
+        });
     });
 
     let (weak, app_c) = (ui.as_weak(), app.clone());

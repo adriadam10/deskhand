@@ -187,6 +187,7 @@ export component ReplyEditor inherits Rectangle {
         }
 
         if Reply.kind == 0 && Reply.show-subject: LineEdit {
+            accessible-label: @tr("Subject");
             text <=> Reply.subject;
             placeholder-text: @tr("Subject");
         }
@@ -199,7 +200,10 @@ export component ReplyEditor inherits Rectangle {
                 visible: !Reply.preview;
                 text: Reply.text;
                 placeholder: @tr("Write in Markdown; :: inserts a text module");
+                // Created when the editor opens, after Rust set the text (a quote, a draft): `changed reset` below
+                // does not fire for it, so the cursor goes to the end here (the offset is clamped to the text).
                 init => {
+                    self.set-cursor(2147483647);
                     self.focus-text();
                 }
                 edited(text, cursor) => {
@@ -289,11 +293,12 @@ export component ReplyEditor inherits Rectangle {
                 clip: true;
 
                 Flickable {
+                    content-width: Reply.preview-width;
                     content-height: Reply.preview-height;
 
                     Image {
                         source: Reply.preview-image;
-                        width: parent.width;
+                        width: Reply.preview-width;
                         height: Reply.preview-height;
                         image-rendering: pixelated;
                     }

@@ -105,6 +105,7 @@ pub fn toggle_preview(ui: &MainWindow, app: &App) {
     }
     let buffer = SharedPixelBuffer::<slint::Rgb8Pixel>::clone_from_slice(&rgb, w, h);
     reply.set_preview_image(slint::Image::from_rgb8(buffer));
+    reply.set_preview_width(w as f32 / scale);
     reply.set_preview_height(h as f32 / scale);
     reply.set_preview(true);
 }

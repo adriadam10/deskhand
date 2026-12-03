@@ -105,7 +105,7 @@ pub fn closed(ui: &MainWindow) {
 }
 
 fn can_reply_all(instance: Option<&Instance>) -> bool {
-    let Some((article, _, _)) = crate::ticket_view::answered() else {
+    let Some(crate::ticket_view::Answer { article, .. }) = crate::ticket_view::answered() else {
         return false;
     };
     let is_system = |e: &str| instance.is_some_and(|i| i.is_system_address(e));
@@ -124,6 +124,25 @@ fn answered(a: &deskhand_api::model::Article) -> Answered<'_> {
     }
 }
 
+/// The instance settings arrived. They load once per connection, alongside the overviews, so a ticket opened (or a
+/// draft restored) in the first second got the editor set up with the defaults: an untouched editor is set up
+/// again, one in use keeps what was typed and only gets what comes from the instance.
+pub fn instance_loaded(ui: &MainWindow, app: &Arc<App>) {
+    let Some(group_id) = with(|e| e.group_id) else {
+        return;
+    };
+    let reply = ui.global::<Reply>();
+    let instance = instance(app);
+    let group = instance.as_ref().and_then(|i| i.groups.get(&group_id));
+    reply.set_can_email(group.is_some_and(|g| g.email_address_id.is_some()));
+    reply.set_can_reply_all(can_reply_all(instance.as_deref()));
+    if !reply.get_open() && reply.get_text().is_empty() {
+        clear(ui, app);
+    } else {
+        apply_settings(ui, app);
+    }
+}
+
 /// Empty editor with the instance's defaults.
 pub(super) fn clear(ui: &MainWindow, app: &App) {
     let reply = ui.global::<Reply>();
@@ -132,23 +151,48 @@ pub(super) fn clear(ui: &MainWindow, app: &App) {
         .as_ref()
         .map(|i| i.settings.clone())
         .unwrap_or_default();
-    let group = with(|e| e.group_id).unwrap_or_default();
-    let has_signature = instance
-        .as_ref()
-        .is_some_and(|i| i.group_signature(group).is_some());
     reply.set_open(false);
     reply.set_preview(false);
     reply.set_to(SharedString::new());
     reply.set_cc(SharedString::new());
     reply.set_subject(SharedString::new());
-    reply.set_show_subject(settings.email_subject);
     set_text(ui, String::new(), 0);
-    reply.set_has_signature(has_signature);
-    reply.set_signature(has_signature);
+    apply_settings(ui, app);
+    reply.set_signature(reply.get_has_signature());
     reply.set_internal(settings.note_internal);
     reply.set_incoming(true);
-    reply.set_time_enabled(settings.time_accounting);
     reply.set_time(SharedString::new());
+    let default_type = instance.as_ref().and_then(|i| {
+        let id = i.settings.time_accounting_type_default?;
+        i.time_types
+            .iter()
+            .filter(|t| t.active)
+            .position(|t| t.id == id)
+    });
+    reply.set_time_type(default_type.map_or(0, |p| p as i32 + 1));
+    reply.set_attachments(model(Vec::new()));
+    reply.set_suggestions(model(Vec::new()));
+    reply.set_status(SharedString::new());
+    reply.set_status_is_error(false);
+    reply.set_busy(false);
+}
+
+/// What the editor shows because of the instance, not of the reply: the subject field, the signature box, the time.
+fn apply_settings(ui: &MainWindow, app: &App) {
+    let reply = ui.global::<Reply>();
+    let instance = instance(app);
+    let settings = instance
+        .as_ref()
+        .map(|i| i.settings.clone())
+        .unwrap_or_default();
+    let group = with(|e| e.group_id).unwrap_or_default();
+    reply.set_show_subject(settings.email_subject);
+    reply.set_has_signature(
+        instance
+            .as_ref()
+            .is_some_and(|i| i.group_signature(group).is_some()),
+    );
+    reply.set_time_enabled(settings.time_accounting);
     reply.set_time_unit(ui.global::<ReplyTexts>().invoke_time_unit(
         settings.time_accounting_unit.clone().into(),
         settings.time_accounting_unit_custom.clone().into(),
@@ -168,20 +212,7 @@ pub(super) fn clear(ui: &MainWindow, app: &App) {
     } else {
         Vec::new()
     };
-    let default_type = instance.as_ref().and_then(|i| {
-        let id = i.settings.time_accounting_type_default?;
-        i.time_types
-            .iter()
-            .filter(|t| t.active)
-            .position(|t| t.id == id)
-    });
     reply.set_time_types(model(types));
-    reply.set_time_type(default_type.map_or(0, |p| p as i32 + 1));
-    reply.set_attachments(model(Vec::new()));
-    reply.set_suggestions(model(Vec::new()));
-    reply.set_status(SharedString::new());
-    reply.set_status_is_error(false);
-    reply.set_busy(false);
 }
 
 pub(super) fn model<T: Clone + 'static>(items: Vec<T>) -> ModelRc<T> {
@@ -213,7 +244,7 @@ pub fn start(ui: &MainWindow, app: &Arc<App>, kind: i32, all: bool) {
     reply.set_preview(false);
     let answered_article = crate::ticket_view::answered();
     if kind == EMAIL
-        && let Some((article, _, _)) = &answered_article
+        && let Some(crate::ticket_view::Answer { article, .. }) = &answered_article
     {
         let is_system = |e: &str| instance.as_ref().is_some_and(|i| i.is_system_address(e));
         let customer = crate::sidebar::detail()
@@ -237,11 +268,9 @@ pub fn start(ui: &MainWindow, app: &Arc<App>, kind: i32, all: bool) {
     }
     if fresh {
         let mut text = String::new();
-        if let Some((article, _, selection)) = &answered_article {
-            let header = settings
-                .full_quote_header
-                .then(|| quote_header(ui, article));
-            if let Some(selection) = selection {
+        if let Some(crate::ticket_view::Answer { article, selection }) = &answered_article {
+            if let Some((quoted, selection)) = selection {
+                let header = settings.full_quote_header.then(|| quote_header(ui, quoted));
                 text = compose::quote_selection(selection, header.as_deref());
             } else if kind == EMAIL && settings.full_quote {
                 with(|e| e.quote_article = Some(article.id));
@@ -261,9 +290,7 @@ pub fn start(ui: &MainWindow, app: &Arc<App>, kind: i32, all: bool) {
     let was_open = reply.get_open();
     reply.set_open(true);
     schedule_save(ui);
-    if !was_open
-        && crate::ticket_view::answered().is_some_and(|(_, _, selection)| selection.is_none())
-    {
+    if !was_open && crate::ticket_view::answered().is_some_and(|a| a.selection.is_none()) {
         // Once the editor took its room: the newest article in view above it.
         let weak = ui.as_weak();
         slint::Timer::single_shot(std::time::Duration::from_millis(80), move || {
