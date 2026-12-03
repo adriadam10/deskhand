@@ -70,6 +70,8 @@ export component MainWindow inherits Window {
     in-out property <length> thread-body-width: 600px;
     in-out property <length> thread-viewport-height: 600px;
     callback thread-view-changed();
+    // The thread got taller or shorter (window resized, reply editor opened): old visible height.
+    callback thread-height-changed(old: length);
     callback thread-pointer(row: int, kind: string, x: length, y: length);
     callback thread-hscroll(row: int, offset: length);
     callback thread-width-changed();
@@ -228,15 +230,16 @@ export component MainWindow inherits Window {
             }
             init => {
                 root.thread-body-width = self.body-width;
-                root.thread-viewport-height = self.height - 44px;
+                root.thread-viewport-height = self.list-height;
             }
             changed body-width => {
                 root.thread-body-width = self.body-width;
                 root.thread-width-changed();
             }
-            changed height => {
-                root.thread-viewport-height = self.height - 44px;
-                root.thread-view-changed();
+            changed list-height => {
+                let old = root.thread-viewport-height;
+                root.thread-viewport-height = self.list-height;
+                root.thread-height-changed(old);
             }
         }
 

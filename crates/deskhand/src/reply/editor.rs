@@ -258,8 +258,20 @@ pub fn start(ui: &MainWindow, app: &Arc<App>, kind: i32, all: bool) {
     if kind != EMAIL {
         with(|e| e.quote_article = None);
     }
+    let was_open = reply.get_open();
     reply.set_open(true);
     schedule_save(ui);
+    if !was_open
+        && crate::ticket_view::answered().is_some_and(|(_, _, selection)| selection.is_none())
+    {
+        // Once the editor took its room: the newest article in view above it.
+        let weak = ui.as_weak();
+        slint::Timer::single_shot(std::time::Duration::from_millis(80), move || {
+            if let Some(ui) = weak.upgrade() {
+                crate::ticket_view::scroll_to_end(&ui);
+            }
+        });
+    }
 }
 
 /// "On 03/12/2026 12:03, Nicole Braun wrote:".

@@ -184,6 +184,26 @@ fn show(ui: &MainWindow, ticket: Ticket, fetched: Vec<Fetched>) {
     paint_visible(ui);
 }
 
+/// The visible height changed (window resized, reply editor opened or closed): paint the tiles now in view.
+pub fn height_changed(ui: &MainWindow) {
+    paint_visible(ui);
+}
+
+/// Scrolls to the newest article (the reply editor opened under it). Measured: keeping the end in place while the
+/// list shrinks does not hold, as ListView moves its own offset during the resize; so this runs once it settled.
+pub fn scroll_to_end(ui: &MainWindow) {
+    let total = THREAD.with(|t| {
+        let t = t.borrow();
+        let thread = t.as_ref()?;
+        let last = thread.model.row_count().checked_sub(1)?;
+        Some(thread.tops[last] + thread.model.row_data(last)?.height)
+    });
+    if let Some(total) = total {
+        ui.set_thread_scroll_y(-(total - ui.get_thread_viewport_height()).max(0.0));
+        paint_visible(ui);
+    }
+}
+
 /// Top of each row and the total height.
 fn row_tops(rows: &[ThreadRow]) -> (Vec<f32>, f32) {
     let mut y = 0.0;

@@ -38,6 +38,8 @@ export component TicketView inherits Rectangle {
     in property <string> status;
     // Width the article bodies are laid out at.
     out property <length> body-width: self.width - 32px;
+    // Height of the thread itself: the pane less the header and the reply editor under it.
+    out property <length> list-height: list.height;
     in-out property <length> scroll-y <=> list.content-y;
     // The visible span changed (scroll or resize).
     callback view-changed();
