@@ -15,9 +15,13 @@ export component Splitter inherits Rectangle {
     touch := TouchArea {
         mouse-cursor: col-resize;
         property <length> start-width;
+        // Pointer x in window coordinates when pressed: mouse-x alone is relative to the bar, which moves with the
+        // drag, so the bar would follow the pointer at half speed.
+        property <length> start-x;
         pointer-event(event) => {
             if event.kind == PointerEventKind.down {
                 self.start-width = root.pane-width;
+                self.start-x = self.absolute-position.x + self.mouse-x;
             }
             if event.kind == PointerEventKind.up {
                 root.resized();
@@ -25,7 +29,7 @@ export component Splitter inherits Rectangle {
         }
         moved => {
             if self.pressed {
-                root.pane-width = max(root.min-pane, min(root.max-pane, self.start-width + self.mouse-x - self.pressed-x));
+                root.pane-width = max(root.min-pane, min(root.max-pane, self.start-width + self.absolute-position.x + self.mouse-x - self.start-x));
             }
         }
     }

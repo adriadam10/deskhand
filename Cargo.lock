@@ -1288,6 +1288,7 @@ dependencies = [
  "deskhand-api",
  "deskhand-html",
  "dirs",
+ "i-slint-backend-testing",
  "jiff",
  "keyring",
  "serde",

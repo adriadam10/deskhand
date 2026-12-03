@@ -14,6 +14,8 @@ deskhand-html = { path = "crates/deskhand-html" }
 # Exact pins: Slint and Blitz are combined as measured in the HTML prototype; bump them together, on purpose.
 slint = { version = "=1.19.1", default-features = false, features = ["std", "backend-winit", "renderer-software", "compat-1-2"] }
 slint-build = "=1.19.1"
+# Slint's headless testing backend, for interface tests; internal crate, pinned to Slint's exact version.
+i-slint-backend-testing = "=1.19.1"
 blitz-dom = { version = "=0.3.0-beta.6", features = ["floats"] }
 blitz-html = "=0.3.0-beta.6"
 blitz-paint = "=0.3.0-beta.6"

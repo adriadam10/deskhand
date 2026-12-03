@@ -6,6 +6,8 @@
 mod account;
 mod columns;
 mod config;
+#[cfg(test)]
+mod interface_tests;
 mod ticket_view;
 mod views;
 
