@@ -200,7 +200,7 @@ export component TicketView inherits Rectangle {
                         image-rendering: pixelated;
                     }
 
-                    TouchArea {
+                    tile-touch := TouchArea {
                         mouse-cursor: text;
                         pointer-event(e) => {
                             if e.kind == PointerEventKind.down && e.button == PointerEventButton.left {
