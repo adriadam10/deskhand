@@ -1,4 +1,5 @@
-// A vertical bar between two panes; dragging it changes the width of the pane on its left.
+// A vertical bar between two panes; dragging it changes the width of the pane on its left (or, with `right`, of
+// the pane on its right).
 import { Palette } from "std-widgets.slint";
 
 export component Splitter inherits Rectangle {
@@ -6,6 +7,7 @@ export component Splitter inherits Rectangle {
     in-out property <length> pane-width;
     in property <length> min-pane: 120px;
     in property <length> max-pane: 900px;
+    in property <bool> right;
     // Fired once the drag ends, so the new width can be saved.
     callback resized();
 
@@ -29,7 +31,8 @@ export component Splitter inherits Rectangle {
         }
         moved => {
             if self.pressed {
-                root.pane-width = max(root.min-pane, min(root.max-pane, self.start-width + self.absolute-position.x + self.mouse-x - self.start-x));
+                let moved-by = self.absolute-position.x + self.mouse-x - self.start-x;
+                root.pane-width = max(root.min-pane, min(root.max-pane, self.start-width + (root.right ? -moved-by : moved-by)));
             }
         }
     }

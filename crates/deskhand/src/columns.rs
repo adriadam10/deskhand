@@ -3,7 +3,7 @@
 
 use std::collections::HashMap;
 
-use deskhand_api::model::{Group, OverviewPage, Priority, State, Ticket};
+use deskhand_api::model::{Attribute, Group, OverviewPage, Priority, State, Ticket, text};
 use serde_json::Value;
 
 /// Catalogs that turn ids into names. Overview pages bring users and organizations; states only for some agents
@@ -13,6 +13,8 @@ pub struct Catalogs {
     pub groups: HashMap<u64, Group>,
     pub priorities: HashMap<u64, Priority>,
     pub states: HashMap<u64, State>,
+    /// Ticket attributes by name, for the labels of custom columns and of their choices.
+    pub attributes: HashMap<String, Attribute>,
 }
 
 /// The title takes the spare room; short values get less.
@@ -71,12 +73,23 @@ pub fn cell(column: &str, ticket: &Ticket, page: &OverviewPage, catalogs: &Catal
             .unwrap_or_default(),
         "created_at" => local_time(&ticket.created_at),
         "updated_at" => local_time(&ticket.updated_at),
-        other => match ticket.extra.get(other) {
-            Some(Value::String(s)) if looks_like_time(s) => local_time(s),
-            Some(Value::String(s)) => s.clone(),
-            Some(Value::Null) | None => String::new(),
-            Some(v) => v.to_string(),
-        },
+        other => custom_cell(ticket.extra.get(other), catalogs.attributes.get(other)),
+    }
+}
+
+/// A custom field's value: choices by their label ("Web" rather than "web"), lists joined, times local.
+fn custom_cell(value: Option<&Value>, attribute: Option<&Attribute>) -> String {
+    let label = |v: &Value| {
+        let raw = text(v);
+        attribute
+            .and_then(|a| a.choices().into_iter().find(|c| c.value == raw))
+            .map_or(raw, |c| c.label)
+    };
+    match value {
+        Some(Value::String(s)) if looks_like_time(s) => local_time(s),
+        Some(Value::Array(items)) => items.iter().map(label).collect::<Vec<_>>().join(", "),
+        Some(Value::Null) | None => String::new(),
+        Some(v) => label(v),
     }
 }
 
@@ -108,6 +121,21 @@ mod tests {
             local_time("2026-12-02T15:30:31.166Z").len(),
             "02/12/2026 16:30".len()
         );
+    }
+
+    #[test]
+    fn custom_values_show_their_labels() {
+        let attribute: Attribute = serde_json::from_value(serde_json::json!({
+            "name": "producto", "display": "Producto", "tag": "select",
+            "options": {"web": "Web", "app": "App"},
+        }))
+        .unwrap();
+        let one = Value::from("web");
+        assert_eq!(custom_cell(Some(&one), Some(&attribute)), "Web");
+        let list = serde_json::json!(["app", "web"]);
+        assert_eq!(custom_cell(Some(&list), Some(&attribute)), "App, Web");
+        assert_eq!(custom_cell(Some(&one), None), "web");
+        assert_eq!(custom_cell(None, Some(&attribute)), "");
     }
 
     #[test]

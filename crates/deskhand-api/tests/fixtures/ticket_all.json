@@ -1,0 +1,973 @@
+{
+  "ticket_id": 3,
+  "ticket_article_ids": [
+    3
+  ],
+  "assets": {
+    "User": {
+      "3": {
+        "id": 3,
+        "organization_id": null,
+        "login": "admin@example.com",
+        "firstname": "Admin@example.com",
+        "lastname": "Test",
+        "email": "admin@example.com",
+        "image": null,
+        "image_source": null,
+        "web": "",
+        "phone": "",
+        "fax": "",
+        "mobile": "",
+        "department": null,
+        "street": "",
+        "zip": "",
+        "city": "",
+        "country": "",
+        "address": null,
+        "vip": false,
+        "verified": false,
+        "active": true,
+        "note": "",
+        "last_login": null,
+        "source": null,
+        "login_failed": 0,
+        "out_of_office": false,
+        "out_of_office_start_at": null,
+        "out_of_office_end_at": null,
+        "out_of_office_replacement_id": null,
+        "preferences": {
+          "notification_config": {
+            "matrix": {
+              "create": {
+                "criteria": {
+                  "owned_by_me": true,
+                  "owned_by_nobody": true,
+                  "subscribed": true,
+                  "no": false
+                },
+                "channel": {
+                  "email": true,
+                  "online": true
+                }
+              },
+              "update": {
+                "criteria": {
+                  "owned_by_me": true,
+                  "owned_by_nobody": true,
+                  "subscribed": true,
+                  "no": false
+                },
+                "channel": {
+                  "email": true,
+                  "online": true
+                }
+              },
+              "reminder_reached": {
+                "criteria": {
+                  "owned_by_me": true,
+                  "owned_by_nobody": false,
+                  "subscribed": false,
+                  "no": false
+                },
+                "channel": {
+                  "email": true,
+                  "online": true
+                }
+              },
+              "escalation": {
+                "criteria": {
+                  "owned_by_me": true,
+                  "owned_by_nobody": false,
+                  "subscribed": false,
+                  "no": false
+                },
+                "channel": {
+                  "email": true,
+                  "online": true
+                }
+              }
+            }
+          }
+        },
+        "updated_by_id": 1,
+        "created_by_id": 1,
+        "created_at": "2026-12-02T15:30:30.030Z",
+        "updated_at": "2026-12-02T15:30:30.241Z",
+        "role_ids": [
+          1,
+          2
+        ],
+        "two_factor_preference_ids": [],
+        "organization_ids": [],
+        "authorization_ids": [],
+        "push_subscription_ids": [],
+        "overview_sorting_ids": [],
+        "group_ids": {
+          "1": [
+            "full"
+          ]
+        }
+      },
+      "4": {
+        "id": 4,
+        "organization_id": null,
+        "login": "agent2@example.com",
+        "firstname": "Agent2@example.com",
+        "lastname": "Test",
+        "email": "agent2@example.com",
+        "image": null,
+        "image_source": null,
+        "web": "",
+        "phone": "",
+        "fax": "",
+        "mobile": "",
+        "department": null,
+        "street": "",
+        "zip": "",
+        "city": "",
+        "country": "",
+        "address": null,
+        "vip": false,
+        "verified": false,
+        "active": true,
+        "note": "",
+        "last_login": null,
+        "source": null,
+        "login_failed": 0,
+        "out_of_office": false,
+        "out_of_office_start_at": null,
+        "out_of_office_end_at": null,
+        "out_of_office_replacement_id": null,
+        "preferences": {
+          "notification_config": {
+            "matrix": {
+              "create": {
+                "criteria": {
+                  "owned_by_me": true,
+                  "owned_by_nobody": true,
+                  "subscribed": true,
+                  "no": false
+                },
+                "channel": {
+                  "email": true,
+                  "online": true
+                }
+              },
+              "update": {
+                "criteria": {
+                  "owned_by_me": true,
+                  "owned_by_nobody": true,
+                  "subscribed": true,
+                  "no": false
+                },
+                "channel": {
+                  "email": true,
+                  "online": true
+                }
+              },
+              "reminder_reached": {
+                "criteria": {
+                  "owned_by_me": true,
+                  "owned_by_nobody": false,
+                  "subscribed": false,
+                  "no": false
+                },
+                "channel": {
+                  "email": true,
+                  "online": true
+                }
+              },
+              "escalation": {
+                "criteria": {
+                  "owned_by_me": true,
+                  "owned_by_nobody": false,
+                  "subscribed": false,
+                  "no": false
+                },
+                "channel": {
+                  "email": true,
+                  "online": true
+                }
+              }
+            }
+          }
+        },
+        "updated_by_id": 1,
+        "created_by_id": 1,
+        "created_at": "2026-12-02T15:30:30.428Z",
+        "updated_at": "2026-12-02T15:30:30.573Z",
+        "role_ids": [
+          2
+        ],
+        "two_factor_preference_ids": [],
+        "organization_ids": [],
+        "authorization_ids": [],
+        "push_subscription_ids": [],
+        "overview_sorting_ids": [],
+        "group_ids": {
+          "1": [
+            "full"
+          ]
+        }
+      },
+      "2": {
+        "id": 2,
+        "organization_id": 1,
+        "login": "nicole.braun@zammad.org",
+        "firstname": "Nicole",
+        "lastname": "Braun",
+        "email": "nicole.braun@zammad.org",
+        "image": null,
+        "image_source": null,
+        "web": "",
+        "phone": "",
+        "fax": "",
+        "mobile": "",
+        "department": "",
+        "street": "",
+        "zip": "",
+        "city": "",
+        "country": "",
+        "address": "",
+        "vip": false,
+        "verified": false,
+        "active": true,
+        "note": "",
+        "last_login": null,
+        "source": null,
+        "login_failed": 0,
+        "out_of_office": false,
+        "out_of_office_start_at": null,
+        "out_of_office_end_at": null,
+        "out_of_office_replacement_id": null,
+        "preferences": {
+          "tickets_closed": 0,
+          "tickets_open": 301
+        },
+        "updated_by_id": 3,
+        "created_by_id": 1,
+        "created_at": "2026-12-02T15:28:32.251Z",
+        "updated_at": "2026-12-02T16:54:48.489Z",
+        "role_ids": [
+          3
+        ],
+        "two_factor_preference_ids": [],
+        "organization_ids": [],
+        "authorization_ids": [],
+        "push_subscription_ids": [],
+        "overview_sorting_ids": [],
+        "group_ids": {}
+      }
+    },
+    "Ticket": {
+      "3": {
+        "id": 3,
+        "group_id": 1,
+        "priority_id": 2,
+        "state_id": 3,
+        "organization_id": 1,
+        "number": "10003",
+        "title": "Prueba 2: la impresora no imprime",
+        "owner_id": 3,
+        "customer_id": 2,
+        "note": null,
+        "first_response_at": null,
+        "first_response_escalation_at": null,
+        "first_response_in_min": null,
+        "first_response_diff_in_min": null,
+        "close_at": null,
+        "close_escalation_at": null,
+        "close_in_min": null,
+        "close_diff_in_min": null,
+        "update_escalation_at": null,
+        "update_in_min": null,
+        "update_diff_in_min": null,
+        "last_close_at": null,
+        "last_contact_at": "2026-12-02T15:30:31.166Z",
+        "last_contact_agent_at": null,
+        "last_contact_customer_at": "2026-12-02T15:30:31.166Z",
+        "last_owner_update_at": null,
+        "create_article_type_id": 1,
+        "create_article_sender_id": 2,
+        "article_count": 1,
+        "escalation_at": null,
+        "pending_time": "2026-12-04T15:30:00.000Z",
+        "type": null,
+        "time_unit": null,
+        "preferences": {
+          "escalation_calculation": {
+            "escalation_disabled": true
+          }
+        },
+        "ai_agent_running": false,
+        "updated_by_id": 3,
+        "created_by_id": 4,
+        "created_at": "2026-12-02T15:30:31.033Z",
+        "updated_at": "2026-12-03T11:03:31.790Z",
+        "checklist_id": null,
+        "producto": null,
+        "canales": null,
+        "area": null,
+        "urgente": false,
+        "referencia": null,
+        "notas": null,
+        "horas": null,
+        "entrega": null,
+        "cita": null,
+        "referencing_checklist_ids": [],
+        "daily_event_lock_ids": [],
+        "article_ids": [
+          3
+        ],
+        "ticket_time_accounting_ids": [],
+        "ai_stored_result_ids": [],
+        "ai_summary_enabled": false
+      }
+    },
+    "Organization": {
+      "1": {
+        "id": 1,
+        "name": "Zammad Foundation",
+        "shared": true,
+        "domain": "",
+        "domain_assignment": false,
+        "active": true,
+        "vip": false,
+        "note": "",
+        "updated_by_id": 1,
+        "created_by_id": 1,
+        "created_at": "2026-12-02T15:28:32.184Z",
+        "updated_at": "2026-12-02T16:54:45.976Z",
+        "member_ids": [
+          2
+        ],
+        "secondary_member_ids": []
+      }
+    },
+    "TicketArticle": {
+      "3": {
+        "id": 3,
+        "ticket_id": 3,
+        "type_id": 1,
+        "sender_id": 2,
+        "detected_language": null,
+        "from": "nicole.braun@zammad.org",
+        "to": "support@example.com",
+        "cc": null,
+        "subject": "Prueba 2: la impresora no imprime",
+        "reply_to": null,
+        "message_id": null,
+        "message_id_md5": null,
+        "in_reply_to": null,
+        "content_type": "text/html",
+        "body": "<p>Hola,</p><p>Ticket 2.</p><table><tbody><tr><td>a</td><td>b</td></tr></tbody></table>",
+        "internal": false,
+        "preferences": {},
+        "updated_by_id": 4,
+        "created_by_id": 4,
+        "origin_by_id": null,
+        "created_at": "2026-12-02T15:30:31.166Z",
+        "updated_at": "2026-12-02T15:30:31.166Z",
+        "ai_stored_result_ids": [],
+        "attachments": [],
+        "inline_attachments": [],
+        "body_rendering_error": false
+      }
+    },
+    "Mention": {
+      "1": {
+        "id": 1,
+        "mentionable_type": "Ticket",
+        "mentionable_id": 3,
+        "user_id": 3,
+        "updated_by_id": 3,
+        "created_by_id": 3,
+        "created_at": "2026-12-03T11:03:30.826Z",
+        "updated_at": "2026-12-03T11:03:30.826Z"
+      }
+    }
+  },
+  "links": [],
+  "tags": [],
+  "mentions": [
+    1
+  ],
+  "time_accountings": [],
+  "form_meta": {
+    "filter": {
+      "type_id": [
+        10,
+        5,
+        1
+      ]
+    },
+    "dependencies": null,
+    "configure_attributes": [
+      {
+        "name": "number",
+        "display": "#",
+        "tag": "input",
+        "screen": {
+          "edit": {},
+          "create_top": {}
+        },
+        "null": true,
+        "type": "text",
+        "width": "68px",
+        "readonly": 1,
+        "maxlength": 60,
+        "display_config": "ticket_hook"
+      },
+      {
+        "name": "title",
+        "display": "Title",
+        "tag": "input",
+        "screen": {
+          "edit": {},
+          "create_top": {
+            "null": false
+          }
+        },
+        "null": false,
+        "type": "text",
+        "maxlength": 200,
+        "translate": false
+      },
+      {
+        "name": "customer_id",
+        "display": "Customer",
+        "tag": "user_autocompletion",
+        "screen": {
+          "edit": {},
+          "create_top": {
+            "null": false
+          }
+        },
+        "null": false,
+        "guess": true,
+        "limit": 200,
+        "minLengt": 2,
+        "multiple": false,
+        "relation": "User",
+        "translate": false,
+        "permission": [
+          "ticket.agent",
+          "ticket.customer"
+        ],
+        "placeholder": "Enter Person or Organization/Company",
+        "autocapitalize": false
+      },
+      {
+        "name": "organization_id",
+        "display": "Organization",
+        "tag": "autocompletion_ajax_customer_organization",
+        "screen": {
+          "edit": {},
+          "create_top": {
+            "null": false
+          }
+        },
+        "null": true,
+        "multiple": false,
+        "relation": "Organization",
+        "translate": false,
+        "permission": [
+          "ticket.agent",
+          "ticket.customer"
+        ],
+        "autocapitalize": false
+      },
+      {
+        "name": "group_id",
+        "display": "Group",
+        "tag": "tree_select",
+        "screen": {
+          "edit": {
+            "null": false
+          },
+          "create_middle": {
+            "null": false,
+            "item_class": "column"
+          },
+          "overview_bulk": {
+            "null": true,
+            "default": "",
+            "direction": "up",
+            "nulloption": true
+          }
+        },
+        "null": false,
+        "default": "",
+        "multiple": false,
+        "relation": "Group",
+        "maxlength": 255,
+        "translate": false,
+        "nulloption": true,
+        "permission": [
+          "ticket.agent",
+          "ticket.customer"
+        ],
+        "relation_condition": {
+          "access": "full"
+        },
+        "only_shown_if_selectable": true
+      },
+      {
+        "name": "owner_id",
+        "display": "Owner",
+        "tag": "select",
+        "screen": {
+          "edit": {
+            "null": true
+          },
+          "create_middle": {
+            "null": true,
+            "item_class": "column"
+          },
+          "overview_bulk": {
+            "null": true
+          }
+        },
+        "null": true,
+        "default": "",
+        "multiple": false,
+        "relation": "User",
+        "maxlength": 255,
+        "translate": false,
+        "nulloption": true,
+        "permission": [
+          "ticket.agent"
+        ],
+        "relation_condition": {
+          "roles": "Agent"
+        }
+      },
+      {
+        "name": "state_id",
+        "display": "State",
+        "tag": "select",
+        "screen": {
+          "edit": {
+            "null": false,
+            "filter": [
+              2,
+              3,
+              4,
+              6
+            ],
+            "nulloption": false
+          },
+          "create_middle": {
+            "null": false,
+            "filter": [
+              1,
+              2,
+              3,
+              4,
+              6
+            ],
+            "item_class": "column"
+          },
+          "overview_bulk": {
+            "null": true,
+            "filter": [
+              2,
+              3,
+              4,
+              6
+            ],
+            "default": "",
+            "nulloption": true
+          }
+        },
+        "null": false,
+        "filter": [
+          1,
+          2,
+          3,
+          4,
+          6
+        ],
+        "default": 2,
+        "multiple": false,
+        "relation": "TicketState",
+        "maxlength": 255,
+        "translate": true,
+        "nulloption": true
+      },
+      {
+        "name": "pending_time",
+        "display": "Pending till",
+        "tag": "datetime",
+        "screen": {
+          "edit": {
+            "null": false
+          },
+          "create_middle": {
+            "null": false,
+            "item_class": "column"
+          },
+          "overview_bulk": {
+            "null": true,
+            "default": "",
+            "nulloption": true,
+            "orientation": "top",
+            "disableScroll": true
+          }
+        },
+        "diff": null,
+        "null": true,
+        "past": false,
+        "future": true,
+        "translate": true,
+        "permission": [
+          "ticket.agent"
+        ]
+      },
+      {
+        "name": "priority_id",
+        "display": "Priority",
+        "tag": "select",
+        "screen": {
+          "edit": {
+            "null": false
+          },
+          "create_middle": {
+            "null": false,
+            "item_class": "column"
+          },
+          "overview_bulk": {
+            "null": true,
+            "default": "",
+            "nulloption": true
+          }
+        },
+        "null": false,
+        "default": 2,
+        "multiple": false,
+        "relation": "TicketPriority",
+        "maxlength": 255,
+        "translate": true,
+        "nulloption": false
+      },
+      {
+        "name": "tags",
+        "display": "Tags",
+        "tag": "tag",
+        "screen": {
+          "edit": {},
+          "create_bottom": {
+            "null": true
+          }
+        },
+        "null": true,
+        "type": "text",
+        "translate": false
+      },
+      {
+        "name": "producto",
+        "display": "Producto",
+        "tag": "select",
+        "screen": {
+          "edit": {
+            "shown": true
+          },
+          "create_middle": {
+            "shown": true
+          }
+        },
+        "null": true,
+        "default": "",
+        "options": {
+          "app": "App",
+          "erp": "ERP",
+          "web": "Web"
+        },
+        "maxlength": 255,
+        "translate": false,
+        "nulloption": true,
+        "historical_options": {
+          "app": "App",
+          "erp": "ERP",
+          "web": "Web"
+        }
+      },
+      {
+        "name": "canales",
+        "display": "Canales",
+        "tag": "multiselect",
+        "screen": {
+          "edit": {
+            "shown": true
+          },
+          "create_middle": {
+            "shown": true
+          }
+        },
+        "null": true,
+        "default": [],
+        "options": {
+          "chat": "Chat",
+          "mail": "Correo",
+          "phone": "Teléfono"
+        },
+        "multiple": true,
+        "maxlength": 255,
+        "translate": false,
+        "nulloption": true,
+        "historical_options": {
+          "chat": "Chat",
+          "mail": "Correo",
+          "phone": "Teléfono"
+        }
+      },
+      {
+        "name": "area",
+        "display": "Área",
+        "tag": "tree_select",
+        "screen": {
+          "edit": {
+            "shown": true
+          },
+          "create_middle": {
+            "shown": true
+          }
+        },
+        "null": true,
+        "default": "",
+        "options": [
+          {
+            "name": "Sistemas",
+            "value": "Sistemas",
+            "children": [
+              {
+                "name": "Red",
+                "value": "Sistemas::Red"
+              },
+              {
+                "name": "Correo",
+                "value": "Sistemas::Correo"
+              }
+            ]
+          },
+          {
+            "name": "Ventas",
+            "value": "Ventas"
+          }
+        ],
+        "maxlength": 255,
+        "translate": false,
+        "nulloption": true,
+        "historical_options": {
+          "Ventas": "Ventas",
+          "Sistemas": "Sistemas",
+          "Sistemas::Red": "Red",
+          "Sistemas::Correo": "Correo"
+        }
+      },
+      {
+        "name": "urgente",
+        "display": "Urgente",
+        "tag": "boolean",
+        "screen": {
+          "edit": {
+            "shown": true
+          },
+          "create_middle": {
+            "shown": true
+          }
+        },
+        "null": true,
+        "default": false,
+        "options": {
+          "true": "sí",
+          "false": "no"
+        },
+        "translate": false
+      },
+      {
+        "name": "referencia",
+        "display": "Referencia",
+        "tag": "input",
+        "screen": {
+          "edit": {
+            "shown": true
+          },
+          "create_middle": {
+            "shown": true
+          }
+        },
+        "null": true,
+        "type": "text",
+        "default": "",
+        "maxlength": 120
+      },
+      {
+        "name": "notas",
+        "display": "Notas",
+        "tag": "textarea",
+        "screen": {
+          "edit": {
+            "shown": true
+          },
+          "create_middle": {
+            "shown": true
+          }
+        },
+        "null": true,
+        "rows": 3,
+        "default": "",
+        "maxlength": 500
+      },
+      {
+        "name": "horas",
+        "display": "Horas",
+        "tag": "integer",
+        "screen": {
+          "edit": {
+            "shown": true
+          },
+          "create_middle": {
+            "shown": true
+          }
+        },
+        "max": 1000,
+        "min": 0,
+        "null": true,
+        "default": null
+      },
+      {
+        "name": "entrega",
+        "display": "Entrega",
+        "tag": "date",
+        "screen": {
+          "edit": {
+            "shown": true
+          },
+          "create_middle": {
+            "shown": true
+          }
+        },
+        "diff": null,
+        "null": true,
+        "default": null
+      },
+      {
+        "name": "cita",
+        "display": "Cita",
+        "tag": "datetime",
+        "screen": {
+          "edit": {
+            "shown": true
+          },
+          "create_middle": {
+            "shown": true
+          }
+        },
+        "diff": null,
+        "null": true,
+        "past": true,
+        "future": true,
+        "default": null
+      }
+    ],
+    "core_workflow": {
+      "restrict_values": {
+        "group_id": [
+          "",
+          "1"
+        ],
+        "owner_id": [
+          "",
+          "3",
+          "4"
+        ],
+        "state_id": [
+          "2",
+          "3",
+          "4",
+          "6"
+        ],
+        "priority_id": [
+          "2",
+          "1",
+          "3"
+        ]
+      },
+      "request_id": "default",
+      "visibility": {
+        "number": "show",
+        "title": "show",
+        "customer_id": "show",
+        "organization_id": "hide",
+        "group_id": "hide",
+        "owner_id": "show",
+        "state_id": "show",
+        "pending_time": "show",
+        "priority_id": "show",
+        "tags": "show",
+        "producto": "show",
+        "canales": "show",
+        "area": "show",
+        "urgente": "show",
+        "referencia": "show",
+        "notas": "show",
+        "horas": "show",
+        "entrega": "show",
+        "cita": "show"
+      },
+      "mandatory": {
+        "number": false,
+        "title": true,
+        "customer_id": true,
+        "organization_id": false,
+        "group_id": true,
+        "owner_id": false,
+        "state_id": true,
+        "pending_time": true,
+        "priority_id": true,
+        "tags": false,
+        "producto": false,
+        "canales": false,
+        "area": false,
+        "urgente": false,
+        "referencia": false,
+        "notas": false,
+        "horas": false,
+        "entrega": false,
+        "cita": false
+      },
+      "readonly": {
+        "number": false,
+        "title": false,
+        "customer_id": false,
+        "organization_id": false,
+        "group_id": false,
+        "owner_id": false,
+        "state_id": false,
+        "pending_time": false,
+        "priority_id": false,
+        "tags": false,
+        "producto": false,
+        "canales": false,
+        "area": false,
+        "urgente": false,
+        "referencia": false,
+        "notas": false,
+        "horas": false,
+        "entrega": false,
+        "cita": false
+      },
+      "select": {
+        "group_id": "1"
+      },
+      "fill_in": {},
+      "eval": [],
+      "matched_workflows": [
+        1,
+        2
+      ],
+      "rerun_count": 1
+    }
+  }
+}

@@ -29,6 +29,9 @@ pub struct WindowState {
     /// Widths of the views pane and the ticket list, in logical pixels.
     pub views_width: f32,
     pub list_width: f32,
+    /// The ticket's sidebar, right of the thread: its width and whether it is shown.
+    pub sidebar_width: f32,
+    pub sidebar_open: bool,
     /// The overview open when the app was closed (its `link`).
     pub last_view: Option<String>,
 }
@@ -40,6 +43,8 @@ impl Default for WindowState {
             height: 800.0,
             views_width: 220.0,
             list_width: 480.0,
+            sidebar_width: 280.0,
+            sidebar_open: true,
             last_view: None,
         }
     }

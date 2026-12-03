@@ -8,6 +8,7 @@ mod columns;
 mod config;
 #[cfg(test)]
 mod interface_tests;
+mod sidebar;
 mod ticket_view;
 mod views;
 
@@ -24,6 +25,8 @@ struct App {
     runtime: tokio::runtime::Runtime,
     config: Mutex<Config>,
     client: Mutex<Option<Client>>,
+    /// The connected agent (whose follows the sidebar shows).
+    me: Mutex<Option<User>>,
     catalogs: Mutex<columns::Catalogs>,
 }
 
@@ -46,6 +49,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     ));
     ui.set_views_width(config.window.views_width);
     ui.set_list_width(config.window.list_width);
+    ui.set_sidebar_width(config.window.sidebar_width);
+    ui.set_sidebar_open(config.window.sidebar_open);
 
     let saved = config.account().cloned();
     let app = Arc::new(App {
@@ -54,6 +59,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             .build()?,
         config: Mutex::new(config),
         client: Mutex::new(None),
+        me: Mutex::new(None),
         catalogs: Mutex::default(),
     });
     wire_callbacks(&ui, &app);
@@ -81,6 +87,8 @@ fn save_window_state(ui: &MainWindow, app: &App) {
         config.window.height = size.height;
         config.window.views_width = ui.get_views_width();
         config.window.list_width = ui.get_list_width();
+        config.window.sidebar_width = ui.get_sidebar_width();
+        config.window.sidebar_open = ui.get_sidebar_open();
     }
     app.save_config();
 }
@@ -117,6 +125,7 @@ fn wire_callbacks(ui: &MainWindow, app: &Arc<App>) {
         if let Some(ui) = weak.upgrade() {
             views::stop(&ui);
             ticket_view::clear(&ui);
+            sidebar::clear(&ui);
             ui.set_connected(false);
             ui.set_login_token("".into());
             ui.set_login_error("".into());
@@ -148,6 +157,7 @@ fn wire_callbacks(ui: &MainWindow, app: &Arc<App>) {
         if let Some(ui) = weak.upgrade() {
             ui.set_current_ticket(-1);
             ticket_view::clear(&ui);
+            sidebar::clear(&ui);
             views::open(&ui, &app_c, link.into(), true);
         }
     });
@@ -158,8 +168,10 @@ fn wire_callbacks(ui: &MainWindow, app: &Arc<App>) {
             && ticket_view::current() != Some(id as u64)
         {
             ticket_view::open(&ui, &app_c, id as u64);
+            sidebar::open(&ui, &app_c, id as u64);
         }
     });
+    wire_sidebar(ui, app);
     let weak = ui.as_weak();
     ui.on_thread_view_changed(move || {
         if let Some(ui) = weak.upgrade() {
@@ -210,6 +222,7 @@ fn connect(ui: &MainWindow, app: &Arc<App>, url: String, token: String, remember
                 Ok((client, me)) => {
                     show_connected(&ui, &url, &me);
                     *app_c.client.lock().unwrap() = Some(client);
+                    *app_c.me.lock().unwrap() = Some(me.clone());
                     views::start(&ui, &app_c);
                     if remember {
                         let mut config = app_c.config.lock().unwrap();
@@ -225,6 +238,47 @@ fn connect(ui: &MainWindow, app: &Arc<App>, url: String, token: String, remember
             }
         });
     });
+}
+
+fn wire_sidebar(ui: &MainWindow, app: &Arc<App>) {
+    macro_rules! on {
+        ($setter:ident, |$ui:ident, $app:ident $(, $arg:ident)*| $body:expr) => {{
+            let (weak, app_c) = (ui.as_weak(), app.clone());
+            ui.$setter(move |$($arg),*| {
+                if let Some($ui) = weak.upgrade() {
+                    let $app = &app_c;
+                    $body
+                }
+            });
+        }};
+    }
+    on!(on_side_field_changed, |ui, app, name, value| {
+        sidebar::field_changed(&ui, app, &name, &value)
+    });
+    on!(on_side_field_toggled, |ui, app, name, value, on| {
+        sidebar::field_toggled(&ui, app, &name, &value, on)
+    });
+    on!(on_side_date_picked, |ui, app, name, date, time| {
+        sidebar::date_picked(&ui, app, &name, &date, &time)
+    });
+    on!(on_side_shortcut, |ui, app, name, which| {
+        sidebar::shortcut(&ui, app, &name, &which)
+    });
+    on!(on_side_follow_toggled, |ui, app| sidebar::follow_toggled(
+        &ui, app
+    ));
+    on!(on_side_tag_typed, |ui, app, text| sidebar::tag_typed(
+        &ui, app, &text
+    ));
+    on!(on_side_tag_added, |ui, app, tag| sidebar::tag_added(
+        &ui, app, &tag
+    ));
+    on!(on_side_tag_removed, |ui, app, tag| sidebar::tag_removed(
+        &ui, app, &tag
+    ));
+    on!(on_title_edited, |ui, app, title| sidebar::title_edited(
+        &ui, app, &title
+    ));
 }
 
 /// An account problem in the interface's language.

@@ -1,13 +1,14 @@
 //! HTTP client: authentication with a personal access token, URL building and error mapping.
 
-use reqwest::{Response, StatusCode, header};
+use reqwest::{Method, Response, StatusCode, header};
 use serde::de::DeserializeOwned;
+use serde_json::{Map, Value, json};
 use url::Url;
 
 use crate::error::{Error, Result};
 use crate::model::{
-    Article, Group, OverviewPage, OverviewSummary, Priority, State, Ticket, User,
-    decode_overview_page,
+    Article, Attribute, Group, OverviewPage, OverviewSummary, Priority, State, Ticket,
+    TicketDetail, User, Workflow, decode_overview_page, decode_ticket_detail,
 };
 
 /// A connection to one Zammad instance, authenticated with a personal access token.
@@ -18,6 +19,9 @@ pub struct Client {
     http: reqwest::Client,
     /// Always ends in `/api/v1/`, so relative paths join under it.
     api: Url,
+    /// Every call that changes something fails with [`Error::ReadOnly`] before leaving: for trying the app
+    /// against a production instance.
+    read_only: bool,
 }
 
 impl Client {
@@ -47,7 +51,17 @@ impl Client {
             .default_headers(headers)
             .user_agent(concat!("deskhand/", env!("CARGO_PKG_VERSION")))
             .build()?;
-        Ok(Self { http, api })
+        Ok(Self {
+            http,
+            api,
+            read_only: false,
+        })
+    }
+
+    /// The same client with changes blocked (or allowed again).
+    pub fn read_only(mut self, on: bool) -> Self {
+        self.read_only = on;
+        self
     }
 
     /// The agent the token belongs to. Used to check URL and token when setting up the account.
@@ -70,6 +84,97 @@ impl Client {
 
     pub async fn ticket(&self, id: u64) -> Result<Ticket> {
         self.get_json(&format!("tickets/{id}"), &[]).await
+    }
+
+    /// Every ticket attribute with its label, custom fields included (the `models.Ticket` of `GET /signshow`,
+    /// which the web UI loads at start; ~180 KB once per connection). For list headers and cells before any
+    /// ticket is open.
+    pub async fn ticket_attributes(&self) -> Result<Vec<Attribute>> {
+        #[derive(serde::Deserialize)]
+        struct Models {
+            #[serde(rename = "Ticket")]
+            ticket: Vec<Attribute>,
+        }
+        #[derive(serde::Deserialize)]
+        struct SignShow {
+            models: Models,
+        }
+        let answer: SignShow = self.get_json("signshow", &[]).await?;
+        Ok(answer.models.ticket)
+    }
+
+    /// The ticket with what its sidebar needs: form attributes, tags, followers, customer and organization.
+    pub async fn ticket_detail(&self, id: u64) -> Result<TicketDetail> {
+        let body = self
+            .get_text(&format!("tickets/{id}"), &[("all", "true")])
+            .await?;
+        Ok(decode_ticket_detail(&body)?)
+    }
+
+    /// What the core workflow allows for the ticket's edit form with these values (`params` holds the form's
+    /// current values; the ticket id is added). Read-only: it changes nothing, so it runs in read-only mode too.
+    pub async fn workflow(&self, ticket_id: u64, params: &Map<String, Value>) -> Result<Workflow> {
+        let mut params = params.clone();
+        params.insert("id".into(), ticket_id.into());
+        let body = json!({"screen": "edit", "class_name": "Ticket", "params": params});
+        let response = self
+            .http
+            .post(self.url("core_workflows/perform")?)
+            .json(&body)
+            .send()
+            .await?;
+        Ok(serde_json::from_str(&check(response).await?.text().await?)?)
+    }
+
+    /// Changes only the given attributes (`{"state_id": 4, "pending_time": "…"}`) and returns the ticket as saved.
+    pub async fn update_ticket(&self, id: u64, fields: &Map<String, Value>) -> Result<Ticket> {
+        let text = self
+            .send(
+                Method::PUT,
+                &format!("tickets/{id}"),
+                &Value::Object(fields.clone()),
+            )
+            .await?;
+        Ok(serde_json::from_str(&text)?)
+    }
+
+    pub async fn add_tag(&self, ticket_id: u64, tag: &str) -> Result<()> {
+        let body = json!({"object": "Ticket", "o_id": ticket_id, "item": tag});
+        self.send(Method::POST, "tags/add", &body).await.map(drop)
+    }
+
+    pub async fn remove_tag(&self, ticket_id: u64, tag: &str) -> Result<()> {
+        let body = json!({"object": "Ticket", "o_id": ticket_id, "item": tag});
+        self.send(Method::DELETE, "tags/remove", &body)
+            .await
+            .map(drop)
+    }
+
+    /// Existing tags that contain `term`, for autocompletion.
+    pub async fn search_tags(&self, term: &str) -> Result<Vec<String>> {
+        #[derive(serde::Deserialize)]
+        struct Tag {
+            value: String,
+        }
+        let tags: Vec<Tag> = self.get_json("tag_search", &[("term", term)]).await?;
+        Ok(tags.into_iter().map(|t| t.value).collect())
+    }
+
+    /// Follows the ticket (the web's "subscribe"). Zammad answers `true`, so the new follow's id comes with the
+    /// next [`Client::ticket_detail`].
+    pub async fn follow(&self, ticket_id: u64) -> Result<()> {
+        let body = json!({"mentionable_type": "Ticket", "mentionable_id": ticket_id});
+        self.send(Method::POST, "mentions", &body).await.map(drop)
+    }
+
+    pub async fn unfollow(&self, mention_id: u64) -> Result<()> {
+        self.send(
+            Method::DELETE,
+            &format!("mentions/{mention_id}"),
+            &Value::Null,
+        )
+        .await
+        .map(drop)
     }
 
     /// The ticket's articles, oldest first, with bodies.
@@ -110,6 +215,18 @@ impl Client {
     async fn get_json<T: DeserializeOwned>(&self, path: &str, query: &[(&str, &str)]) -> Result<T> {
         // Decoded from text rather than with `Response::json` so a mismatch says which field failed.
         Ok(serde_json::from_str(&self.get_text(path, query).await?)?)
+    }
+
+    /// A call that changes something: refused before leaving in read-only mode.
+    async fn send(&self, method: Method, path: &str, body: &Value) -> Result<String> {
+        if self.read_only {
+            return Err(Error::ReadOnly);
+        }
+        let mut request = self.http.request(method, self.url(path)?);
+        if !body.is_null() {
+            request = request.json(body);
+        }
+        Ok(check(request.send().await?).await?.text().await?)
     }
 
     async fn get_text(&self, path: &str, query: &[(&str, &str)]) -> Result<String> {
@@ -164,6 +281,20 @@ mod tests {
             let client = Client::new(base, "t").unwrap();
             assert_eq!(client.url("users/me").unwrap().as_str(), expected);
         }
+    }
+
+    #[tokio::test]
+    async fn read_only_refuses_changes_before_sending() {
+        // Port 9 (discard) on loopback: nothing should be sent, so nothing has to listen.
+        let client = Client::new("http://127.0.0.1:9", "t")
+            .unwrap()
+            .read_only(true);
+        assert!(matches!(client.add_tag(1, "x").await, Err(Error::ReadOnly)));
+        assert!(matches!(
+            client.update_ticket(1, &Map::new()).await,
+            Err(Error::ReadOnly)
+        ));
+        assert!(matches!(client.unfollow(1).await, Err(Error::ReadOnly)));
     }
 
     #[test]

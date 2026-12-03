@@ -18,6 +18,9 @@ pub enum Error {
     Status { status: StatusCode, message: String },
     #[error("could not reach Zammad: {0}")]
     Http(#[from] reqwest::Error),
+    /// The client was made read-only (`Client::read_only`) and a call would have changed something.
+    #[error("read-only mode: changes are not sent")]
+    ReadOnly,
     #[error("unexpected answer from Zammad: {0}")]
     Decode(#[from] serde_json::Error),
 }

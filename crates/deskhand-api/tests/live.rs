@@ -37,6 +37,16 @@ async fn reads_overview_ticket_and_thread() {
     let articles = client.articles(ticket.id).await.unwrap();
     assert!(!articles.is_empty());
 
+    let attributes = client.ticket_attributes().await.unwrap();
+    assert!(attributes.iter().any(|a| a.name == "state_id"));
+    let detail = client.ticket_detail(ticket.id).await.unwrap();
+    assert_eq!(detail.ticket.id, ticket.id);
+    let mut params = serde_json::Map::new();
+    params.insert("group_id".into(), detail.ticket.group_id.into());
+    params.insert("state_id".into(), detail.ticket.state_id.into());
+    let flow = client.workflow(ticket.id, &params).await.unwrap();
+    assert!(flow.allowed("state_id").is_some());
+
     assert!(!client.states().await.unwrap().is_empty());
     assert!(!client.priorities().await.unwrap().is_empty());
     assert!(!client.groups().await.unwrap().is_empty());

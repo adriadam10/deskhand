@@ -1,0 +1,180 @@
+// One field of the ticket's sidebar, drawn by kind. Rust builds the fields from Zammad's attributes and its core
+// workflow and turns what the agent picks back into the value Zammad expects.
+import { ComboBox, LineEdit, TextEdit, CheckBox, Button, Palette, DatePickerPopup, Date, TimePickerPopup, Time } from "std-widgets.slint";
+
+export struct SideField {
+    name: string,
+    label: string,
+    // select, multi, text, textarea, number, date, datetime
+    kind: string,
+    // Select: the choices' labels (tree levels indented) and values, and the current index (-1 when empty).
+    labels: [string],
+    values: [string],
+    index: int,
+    // Multi: which values are ticked.
+    checked: [bool],
+    // Text, number, date (YYYY-MM-DD) and datetime: the value as text, and how dates show.
+    text: string,
+    shown: string,
+    // Picker start for dates (today when empty).
+    date: Date,
+    time: Time,
+    mandatory: bool,
+    readonly: bool,
+    // Mandatory and empty: the other changes wait for it.
+    missing: bool,
+    // Pending date: shows the shortcuts.
+    pending: bool,
+}
+
+export component SideFieldView inherits VerticalLayout {
+    in property <SideField> field;
+    // A choice picked or text accepted (Enter or leaving the field): the new value as text.
+    callback value-changed(value: string);
+    // Multi: a box ticked or unticked.
+    callback toggled(value: string, on: bool);
+    // Date picked (`time` too for datetime fields), in the desktop's time zone.
+    callback date-picked(date: Date, time: Time);
+    // "tomorrow", "monday" or "week" (pending date shortcuts).
+    callback shortcut(which: string);
+    // A text field took or lost the focus: the 30 s refresh leaves the sidebar alone meanwhile.
+    callback editing(on: bool);
+
+    spacing: 2px;
+
+    Text {
+        text: root.field.label + (root.field.mandatory ? " *" : "");
+        font-size: 12px;
+        color: root.field.missing ? #d13438 : Palette.foreground.transparentize(30%);
+    }
+
+    if root.field.kind == "select": ComboBox {
+        enabled: !root.field.readonly;
+        model: root.field.labels;
+        current-index: root.field.index;
+        selected(label) => {
+            root.value-changed(root.field.values[self.current-index]);
+            // A focused ComboBox takes the mouse wheel as "next value": without this, scrolling the sidebar right
+            // after picking would change (and save) the field under the pointer.
+            self.clear-focus();
+        }
+    }
+
+    if root.field.kind == "multi": VerticalLayout {
+        for label[i] in root.field.labels: CheckBox {
+            text: label;
+            enabled: !root.field.readonly;
+            checked: root.field.checked[i];
+            toggled => {
+                root.toggled(root.field.values[i], self.checked);
+            }
+        }
+    }
+
+    if root.field.kind == "text" || root.field.kind == "number": LineEdit {
+        enabled: !root.field.readonly;
+        text: root.field.text;
+        input-type: root.field.kind == "number" ? InputType.number : InputType.text;
+        accepted(text) => {
+            root.value-changed(text);
+        }
+        changed has-focus => {
+            root.editing(self.has-focus);
+            if !self.has-focus && self.text != root.field.text {
+                root.value-changed(self.text);
+            }
+        }
+    }
+
+    if root.field.kind == "textarea": TextEdit {
+        enabled: !root.field.readonly;
+        text: root.field.text;
+        height: 72px;
+        wrap: word-wrap;
+        changed has-focus => {
+            root.editing(self.has-focus);
+            if !self.has-focus && self.text != root.field.text {
+                root.value-changed(self.text);
+            }
+        }
+    }
+
+    if root.field.kind == "date" || root.field.kind == "datetime": HorizontalLayout {
+        spacing: 4px;
+
+        Button {
+            text: root.field.shown != "" ? root.field.shown : "—";
+            enabled: !root.field.readonly;
+            horizontal-stretch: 1;
+            clicked => {
+                date-popup.show();
+            }
+        }
+
+        if root.field.text != "" && !root.field.mandatory: Button {
+            text: "✕";
+            enabled: !root.field.readonly;
+            clicked => {
+                root.value-changed("");
+            }
+        }
+    }
+
+    // One under another: side by side they are wider than a narrow sidebar.
+    if root.field.pending: VerticalLayout {
+        spacing: 4px;
+
+        Button {
+            text: @tr("Tomorrow 9:00");
+            clicked => {
+                root.shortcut("tomorrow");
+            }
+        }
+
+        Button {
+            text: @tr("Monday 9:00");
+            clicked => {
+                root.shortcut("monday");
+            }
+        }
+
+        Button {
+            text: @tr("+1 week");
+            clicked => {
+                root.shortcut("week");
+            }
+        }
+    }
+
+    property <Date> picked;
+
+    date-popup := DatePickerPopup {
+        title: root.field.label;
+        date: root.field.date;
+        accepted(date) => {
+            self.close();
+            root.picked = date;
+            if root.field.kind == "datetime" {
+                time-popup.show();
+            } else {
+                root.date-picked(date, { hour: 0, minute: 0, second: 0 });
+            }
+        }
+        canceled => {
+            self.close();
+        }
+    }
+
+    time-popup := TimePickerPopup {
+        title: root.field.label;
+        time: root.field.time;
+        use-24-hour-format: true;
+        accepted(time) => {
+            self.close();
+            root.date-picked(root.picked, time);
+        }
+        canceled => {
+            self.close();
+        }
+    }
+}

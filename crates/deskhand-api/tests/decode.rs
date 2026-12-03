@@ -3,7 +3,7 @@
 
 use deskhand_api::model::{
     Article, Attachment, Group, OverviewPage, OverviewSummary, Priority, State, Ticket, User,
-    decode_overview_page,
+    Workflow, decode_overview_page, decode_ticket_detail,
 };
 
 fn fixture<T: serde::de::DeserializeOwned>(name: &str) -> T {
@@ -100,4 +100,37 @@ fn attachment_size_as_string_and_hidden_copies() {
         .map(|a| a.filename.as_str())
         .collect();
     assert_eq!(visible, ["invoice.pdf"]);
+}
+
+#[test]
+fn ticket_detail_with_custom_fields_tags_and_customer() {
+    let path = format!(
+        "{}/tests/fixtures/ticket_all.json",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    let detail = decode_ticket_detail(&std::fs::read_to_string(path).unwrap()).unwrap();
+    assert_eq!(detail.ticket.id, 3);
+    let product = detail
+        .attributes
+        .iter()
+        .find(|a| a.name == "producto")
+        .expect("custom field in the form");
+    assert_eq!(product.display, "Producto");
+    assert_eq!(product.choices().len(), 3);
+    let area = detail.attributes.iter().find(|a| a.name == "area").unwrap();
+    assert!(area.choices().iter().any(|c| c.depth == 1));
+    assert!(detail.customer().is_some());
+    assert_eq!(detail.mentions.len(), 1);
+    assert!(detail.mention_of(detail.mentions[0].user_id).is_some());
+}
+
+#[test]
+fn core_workflow_restricts_owners_and_shows_pending_time() {
+    let flow: Workflow = fixture("core_workflow.json");
+    let owners = flow.allowed("owner_id").unwrap();
+    assert!(owners.len() > 1);
+    for id in owners.iter().filter(|o| !o.is_empty()) {
+        assert!(flow.assets.users.contains_key(&id.parse::<u64>().unwrap()));
+    }
+    assert!(flow.shows("pending_time"));
 }

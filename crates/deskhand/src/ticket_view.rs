@@ -156,7 +156,11 @@ fn show(ui: &MainWindow, ticket: Ticket, fetched: Vec<Fetched>) {
             selected: None,
         })
     });
-    ui.set_thread_heading(format!("#{} {}", ticket.number, ticket.title).into());
+    ui.set_thread_heading(format!("#{}", ticket.number).into());
+    // The sidebar sets it too once its form is in; until then the title shows read-only.
+    if ui.get_thread_title().is_empty() {
+        ui.set_thread_title(ticket.title.clone().into());
+    }
     ui.set_thread_status(SharedString::new());
     ui.set_thread_rows(ModelRc::from(model));
     // Oldest first, and the newest article in view.

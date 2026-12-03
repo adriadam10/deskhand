@@ -12,6 +12,10 @@ pub struct User {
     pub lastname: String,
     #[serde(default)]
     pub email: String,
+    #[serde(default)]
+    pub phone: String,
+    #[serde(default)]
+    pub mobile: String,
     pub organization_id: Option<u64>,
     #[serde(default)]
     pub active: bool,

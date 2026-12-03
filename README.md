@@ -8,8 +8,8 @@
 
 Work your tickets from the desktop without a browser tab: views, threads, replies, notifications in the system tray.
 
-> **Status: early development.** The HTML prototype is done (Blitz inside Slint renders real Zammad articles); the
-> first milestone is a read-only client: account, views, ticket list and thread.
+> **Status: early development.** Account, views, ticket list and thread work; the ticket sidebar (state, priority,
+> owner, group, custom fields, title, tags, follow) is the first part that changes tickets. Replies come next.
 
 deskhand is an independent project, not affiliated with or endorsed by the Zammad Foundation or Zammad GmbH.
 

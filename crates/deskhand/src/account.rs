@@ -68,8 +68,10 @@ impl Problem {
 
 /// Checks URL and token: who the token belongs to, and that it can read overviews (`ticket.agent`).
 pub async fn connect(url: &str, token: &str) -> Result<(Client, User), Problem> {
-    let client =
-        Client::new(&normalize_url(url), token).map_err(|e| Problem::Other(e.to_string()))?;
+    // DESKHAND_READ_ONLY=1 blocks every change in the client: for trying the app against a production instance.
+    let client = Client::new(&normalize_url(url), token)
+        .map_err(|e| Problem::Other(e.to_string()))?
+        .read_only(std::env::var_os("DESKHAND_READ_ONLY").is_some_and(|v| v == "1"));
     let me = client.me().await.map_err(explain)?;
     client.overviews().await.map_err(|e| match e {
         Error::Forbidden(_) => Problem::NeedsAgent,

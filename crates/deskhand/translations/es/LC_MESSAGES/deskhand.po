@@ -4,7 +4,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: deskhand\n"
-"POT-Creation-Date: 2026-12-03 10:07+0000\n"
+"POT-Creation-Date: 2026-12-03 11:22+0000\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -55,15 +55,55 @@ msgctxt "LoginPage"
 msgid "Connect"
 msgstr "Conectar"
 
-#: crates/deskhand/ui/main-window.slint:144
+#: crates/deskhand/ui/main-window.slint:176
 msgctxt "MainWindow"
 msgid "No tickets in this view."
 msgstr "No hay tickets en esta vista."
 
-#: crates/deskhand/ui/main-window.slint:167
+#: crates/deskhand/ui/main-window.slint:209
 msgctxt "MainWindow"
 msgid "Select a ticket."
 msgstr "Elige un ticket."
+
+#: crates/deskhand/ui/sidebar.slint:42
+msgctxt "Sidebar"
+msgid "Unfollow"
+msgstr "Dejar de seguir"
+
+#: crates/deskhand/ui/sidebar.slint:42
+msgctxt "Sidebar"
+msgid "Follow"
+msgstr "Seguir"
+
+#: crates/deskhand/ui/sidebar.slint:53
+msgctxt "Sidebar"
+msgid "Customer"
+msgstr "Cliente"
+
+#: crates/deskhand/ui/sidebar.slint:103
+msgctxt "Sidebar"
+msgid "Tags"
+msgstr "Etiquetas"
+
+#: crates/deskhand/ui/sidebar.slint:127
+msgctxt "Sidebar"
+msgid "Add a tag"
+msgstr "Añadir etiqueta"
+
+#: crates/deskhand/ui/side-field.slint:125
+msgctxt "SideFieldView"
+msgid "Tomorrow 9:00"
+msgstr "Mañana 9:00"
+
+#: crates/deskhand/ui/side-field.slint:132
+msgctxt "SideFieldView"
+msgid "Monday 9:00"
+msgstr "Lunes 9:00"
+
+#: crates/deskhand/ui/side-field.slint:139
+msgctxt "SideFieldView"
+msgid "+1 week"
+msgstr "+1 semana"
 
 #: crates/deskhand/ui/texts.slint:5
 msgctxt "Texts"
@@ -85,177 +125,202 @@ msgctxt "Texts"
 msgid "Could not load the ticket: {}"
 msgstr "No se ha podido cargar el ticket: {}"
 
-#: crates/deskhand/ui/texts.slint:23
+#: crates/deskhand/ui/texts.slint:21
+msgctxt "Texts"
+msgid "Saving…"
+msgstr "Guardando…"
+
+#: crates/deskhand/ui/texts.slint:25
+msgctxt "Texts"
+msgid "Not saved: {}"
+msgstr "No se ha guardado: {}"
+
+#: crates/deskhand/ui/texts.slint:30
+msgctxt "Texts"
+msgid "Fill in “{}” to save the change."
+msgstr "Rellena «{}» para guardar el cambio."
+
+#: crates/deskhand/ui/texts.slint:34
+msgctxt "Texts"
+msgid "yes"
+msgstr "sí"
+
+#: crates/deskhand/ui/texts.slint:38
+msgctxt "Texts"
+msgid "no"
+msgstr "no"
+
+#: crates/deskhand/ui/texts.slint:44
 msgctxt "Texts"
 msgid "The token needs the ticket.agent permission."
 msgstr "El token necesita el permiso ticket.agent."
 
-#: crates/deskhand/ui/texts.slint:26
+#: crates/deskhand/ui/texts.slint:47
 msgctxt "Texts"
 msgid "Zammad rejected the token: check it, or create a new one."
 msgstr "Zammad ha rechazado el token: revísalo o crea uno nuevo."
 
-#: crates/deskhand/ui/texts.slint:29
+#: crates/deskhand/ui/texts.slint:50
 msgctxt "Texts"
 msgid "Could not reach Zammad at that address ({})."
 msgstr "No se ha podido conectar con Zammad en esa dirección ({})."
 
-#: crates/deskhand/ui/texts.slint:32
+#: crates/deskhand/ui/texts.slint:53
 msgctxt "Texts"
 msgid "The system keyring is not available: {}"
 msgstr "El llavero del sistema no está disponible: {}"
 
-#: crates/deskhand/ui/texts.slint:35
+#: crates/deskhand/ui/texts.slint:56
 msgctxt "Texts"
 msgid "Could not read the token from the system keyring: {}"
 msgstr "No se ha podido leer el token del llavero del sistema: {}"
 
-#: crates/deskhand/ui/texts.slint:38
+#: crates/deskhand/ui/texts.slint:59
 msgctxt "Texts"
 msgid "Could not save the token in the system keyring: {}"
 msgstr "No se ha podido guardar el token en el llavero del sistema: {}"
 
-#: crates/deskhand/ui/texts.slint:41
+#: crates/deskhand/ui/texts.slint:62
 msgctxt "Texts"
 msgid "Could not remove the token from the system keyring: {}"
 msgstr "No se ha podido borrar el token del llavero del sistema: {}"
 
-#: crates/deskhand/ui/texts.slint:51
+#: crates/deskhand/ui/texts.slint:72
 msgctxt "State"
 msgid "new"
 msgstr "nuevo"
 
-#: crates/deskhand/ui/texts.slint:54
+#: crates/deskhand/ui/texts.slint:75
 msgctxt "State"
 msgid "open"
 msgstr "abierto"
 
-#: crates/deskhand/ui/texts.slint:57
+#: crates/deskhand/ui/texts.slint:78
 msgctxt "State"
 msgid "pending reminder"
 msgstr "recordatorio pendiente"
 
-#: crates/deskhand/ui/texts.slint:60
+#: crates/deskhand/ui/texts.slint:81
 msgctxt "State"
 msgid "pending close"
 msgstr "cierre pendiente"
 
-#: crates/deskhand/ui/texts.slint:63
+#: crates/deskhand/ui/texts.slint:84
 msgctxt "State"
 msgid "closed"
 msgstr "cerrado"
 
-#: crates/deskhand/ui/texts.slint:66
+#: crates/deskhand/ui/texts.slint:87
 msgctxt "State"
 msgid "merged"
 msgstr "fusionado"
 
-#: crates/deskhand/ui/texts.slint:69
+#: crates/deskhand/ui/texts.slint:90
 msgctxt "State"
 msgid "removed"
 msgstr "eliminado"
 
-#: crates/deskhand/ui/texts.slint:74
+#: crates/deskhand/ui/texts.slint:95
 msgctxt "Priority"
 msgid "1 low"
 msgstr "1 baja"
 
-#: crates/deskhand/ui/texts.slint:77
+#: crates/deskhand/ui/texts.slint:98
 msgctxt "Priority"
 msgid "2 normal"
 msgstr "2 normal"
 
-#: crates/deskhand/ui/texts.slint:80
+#: crates/deskhand/ui/texts.slint:101
 msgctxt "Priority"
 msgid "3 high"
 msgstr "3 alta"
 
-#: crates/deskhand/ui/texts.slint:92
+#: crates/deskhand/ui/texts.slint:113
 msgctxt "Texts"
 msgid "Title"
 msgstr "Título"
 
-#: crates/deskhand/ui/texts.slint:95
+#: crates/deskhand/ui/texts.slint:116
 msgctxt "Texts"
 msgid "Customer"
 msgstr "Cliente"
 
-#: crates/deskhand/ui/texts.slint:98
+#: crates/deskhand/ui/texts.slint:119
 msgctxt "Texts"
 msgid "Organization"
 msgstr "Organización"
 
-#: crates/deskhand/ui/texts.slint:101
+#: crates/deskhand/ui/texts.slint:122
 msgctxt "Texts"
 msgid "Group"
 msgstr "Grupo"
 
-#: crates/deskhand/ui/texts.slint:104
+#: crates/deskhand/ui/texts.slint:125
 msgctxt "Texts"
 msgid "Owner"
 msgstr "Propietario"
 
-#: crates/deskhand/ui/texts.slint:107
+#: crates/deskhand/ui/texts.slint:128
 msgctxt "Texts"
 msgid "State"
 msgstr "Estado"
 
-#: crates/deskhand/ui/texts.slint:110
+#: crates/deskhand/ui/texts.slint:131
 msgctxt "Texts"
 msgid "Priority"
 msgstr "Prioridad"
 
-#: crates/deskhand/ui/texts.slint:113
+#: crates/deskhand/ui/texts.slint:134
 msgctxt "Texts"
 msgid "Created"
 msgstr "Creado"
 
-#: crates/deskhand/ui/texts.slint:116
+#: crates/deskhand/ui/texts.slint:137
 msgctxt "Texts"
 msgid "Updated"
 msgstr "Actualizado"
 
-#: crates/deskhand/ui/texts.slint:119
+#: crates/deskhand/ui/texts.slint:140
 msgctxt "Texts"
 msgid "Last contact"
 msgstr "Último contacto"
 
-#: crates/deskhand/ui/texts.slint:122
+#: crates/deskhand/ui/texts.slint:143
 msgctxt "Texts"
 msgid "Last agent contact"
 msgstr "Último contacto del agente"
 
-#: crates/deskhand/ui/texts.slint:125
+#: crates/deskhand/ui/texts.slint:146
 msgctxt "Texts"
 msgid "Last customer contact"
 msgstr "Último contacto del cliente"
 
-#: crates/deskhand/ui/texts.slint:128
+#: crates/deskhand/ui/texts.slint:149
 msgctxt "Texts"
 msgid "Pending till"
 msgstr "Pendiente hasta"
 
-#: crates/deskhand/ui/texts.slint:131
+#: crates/deskhand/ui/texts.slint:152
 msgctxt "Texts"
 msgid "Escalation"
 msgstr "Escalado"
 
-#: crates/deskhand/ui/texts.slint:134
+#: crates/deskhand/ui/texts.slint:155
 msgctxt "Texts"
 msgid "Closed"
 msgstr "Cerrado"
 
-#: crates/deskhand/ui/texts.slint:137
+#: crates/deskhand/ui/texts.slint:158
 msgctxt "Texts"
 msgid "Articles"
 msgstr "Artículos"
 
-#: crates/deskhand/ui/ticket-view.slint:109
+#: crates/deskhand/ui/ticket-view.slint:162
 msgctxt "TicketView"
 msgid "Internal note"
 msgstr "Nota interna"
 
-#: crates/deskhand/ui/ticket-view.slint:115
+#: crates/deskhand/ui/ticket-view.slint:168
 msgctxt "TicketView"
 msgid "{n} remote image blocked"
 msgid_plural "{n} remote images blocked"

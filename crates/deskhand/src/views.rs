@@ -1,6 +1,7 @@
 //! The views pane and the ticket list: loading overviews, opening one, and the 30 s refresh of counters and the open
 //! view (about 71 ms of server CPU per agent and poll, measured on Zammad 7.3).
 
+use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Duration;
@@ -25,19 +26,32 @@ pub fn start(ui: &MainWindow, app: &Arc<App>) {
     };
     let (weak, app_c) = (ui.as_weak(), app.clone());
     app.runtime.spawn(async move {
-        let (groups, priorities, states) =
-            tokio::join!(client.groups(), client.priorities(), client.states());
+        let (groups, priorities, states, attributes) = tokio::join!(
+            client.groups(),
+            client.priorities(),
+            client.states(),
+            client.ticket_attributes()
+        );
         match (groups, priorities, states) {
             (Ok(groups), Ok(priorities), Ok(states)) => {
                 *app_c.catalogs.lock().unwrap() = Catalogs {
                     groups: groups.into_iter().map(|g| (g.id, g)).collect(),
                     priorities: priorities.into_iter().map(|p| (p.id, p)).collect(),
                     states: states.into_iter().map(|s| (s.id, s)).collect(),
+                    attributes: HashMap::new(),
                 };
             }
             (Err(e), _, _) | (_, Err(e), _) | (_, _, Err(e)) => {
                 eprintln!("deskhand: could not load groups, priorities and states: {e}")
             }
+        }
+        // Without them, custom columns show their internal name and value: worth a log line, not an error.
+        match attributes {
+            Ok(list) => {
+                app_c.catalogs.lock().unwrap().attributes =
+                    list.into_iter().map(|a| (a.name.clone(), a)).collect()
+            }
+            Err(e) => eprintln!("deskhand: could not load the ticket attributes: {e}"),
         }
         let _ = weak.upgrade_in_event_loop(move |ui| refresh_overviews(&ui, &app_c, true));
     });
@@ -47,10 +61,8 @@ pub fn start(ui: &MainWindow, app: &Arc<App>) {
         timer.start(slint::TimerMode::Repeated, REFRESH, move || {
             if let Some(ui) = weak.upgrade() {
                 refresh_overviews(&ui, &app_c, false);
-                let view = ui.get_current_view().to_string();
-                if !view.is_empty() {
-                    open(&ui, &app_c, view, false);
-                }
+                reload(&ui, &app_c);
+                crate::sidebar::refresh(&ui, &app_c);
             }
         })
     });
@@ -103,6 +115,14 @@ fn refresh_overviews(ui: &MainWindow, app: &Arc<App>, open_initial: bool) {
     });
 }
 
+/// The open view again (after the refresh interval, or a change saved from the sidebar).
+pub fn reload(ui: &MainWindow, app: &Arc<App>) {
+    let view = ui.get_current_view().to_string();
+    if !view.is_empty() {
+        open(ui, app, view, false);
+    }
+}
+
 /// Opens an overview in the list. `remember` saves it as the view to reopen next time.
 pub fn open(ui: &MainWindow, app: &Arc<App>, view: String, remember: bool) {
     let Some(client) = app.client.lock().unwrap().clone() else {
@@ -136,7 +156,14 @@ fn show_page(ui: &MainWindow, page: &OverviewPage, catalogs: &Catalogs) {
     let headers: Vec<SharedString> = page
         .columns
         .iter()
-        .map(|c| ui.global::<Texts>().invoke_column(c.as_str().into()))
+        .map(|c| {
+            let header = ui.global::<Texts>().invoke_column(c.as_str().into());
+            // Custom fields: the label the administrator gave them instead of their internal name.
+            match catalogs.attributes.get(c) {
+                Some(a) if header == c.as_str() => a.display.clone().into(),
+                _ => header,
+            }
+        })
         .collect();
     let weights: Vec<f32> = page.columns.iter().map(|c| columns::weight(c)).collect();
     let rows: Vec<TicketRow> = page

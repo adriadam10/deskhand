@@ -1,7 +1,7 @@
 // Right pane: the ticket's thread, oldest first. A flat list of rows (one header per article, one row per painted
 // tile of its body). ListView recycles its rows, so tiles are not asked for per row: every scroll or resize reports
 // that the visible span changed and Rust paints the tiles inside it.
-import { ListView, Palette } from "std-widgets.slint";
+import { ListView, Palette, Button } from "std-widgets.slint";
 
 export struct ThreadRow {
     // 0: article header, 1: a tile of the article body.
@@ -24,7 +24,15 @@ export struct ThreadRow {
 }
 
 export component TicketView inherits Rectangle {
+    // "#12345" and the title, which the agent can edit (Enter saves, Esc puts it back).
     in property <string> heading;
+    in property <string> title;
+    in property <bool> title-editable;
+    // Bumped by Rust to put the title back when it was typed but not saved (the same title would not fire `changed`).
+    in property <int> title-reset;
+    in property <bool> sidebar-open;
+    callback title-edited(title: string);
+    callback toggle-sidebar();
     in property <[ThreadRow]> rows;
     in property <string> status;
     // Width the article bodies are laid out at.
@@ -37,6 +45,14 @@ export component TicketView inherits Rectangle {
     callback hscroll(row: int, offset: length);
     callback copy();
     callback select-all();
+
+    // Typing breaks the text's binding, so a new title (another ticket, or saved) is pushed in by hand.
+    changed title => {
+        title-input.text = root.title;
+    }
+    changed title-reset => {
+        title-input.text = root.title;
+    }
 
     changed scroll-y => {
         root.view-changed();
@@ -62,14 +78,56 @@ export component TicketView inherits Rectangle {
             height: 44px;
             background: Palette.alternate-background;
 
-            Text {
-                x: 16px;
-                text: root.heading;
-                font-size: 16px;
-                font-weight: 600;
-                overflow: elide;
-                width: parent.width - 32px;
-                vertical-alignment: center;
+            HorizontalLayout {
+                padding-left: 16px;
+                padding-right: 8px;
+                spacing: 8px;
+
+                Text {
+                    text: root.heading;
+                    font-size: 16px;
+                    font-weight: 600;
+                    vertical-alignment: center;
+                }
+
+                // Clipped: a long title must not widen the pane (it pushed the sidebar out of the window).
+                Rectangle {
+                    horizontal-stretch: 1;
+                    min-width: 40px;
+                    clip: true;
+
+                    title-input := TextInput {
+                        width: parent.width;
+                        height: parent.height;
+                        text: root.title;
+                        font-size: 16px;
+                        font-weight: 600;
+                        vertical-alignment: center;
+                        single-line: true;
+                        read-only: !root.title-editable;
+                        accepted => {
+                            if self.text != root.title && self.text != "" {
+                                root.title-edited(self.text);
+                            }
+                            self.clear-focus();
+                        }
+                        key-pressed(event) => {
+                            if event.text == Key.Escape {
+                                self.text = root.title;
+                                self.clear-focus();
+                                return accept;
+                            }
+                            reject
+                        }
+                    }
+                }
+
+                if root.heading != "": Button {
+                    text: root.sidebar-open ? "⟩" : "⟨";
+                    clicked => {
+                        root.toggle-sidebar();
+                    }
+                }
             }
         }
 

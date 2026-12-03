@@ -17,6 +17,27 @@ export global Texts {
         @tr("Could not load the ticket: {}", error)
     }
 
+    public pure function saving() -> string {
+        @tr("Saving…")
+    }
+
+    public pure function not-saved(error: string) -> string {
+        @tr("Not saved: {}", error)
+    }
+
+    // A change waits for a mandatory field (a pending state for its date).
+    public pure function fill-in(label: string) -> string {
+        @tr("Fill in “{}” to save the change.", label)
+    }
+
+    public pure function yes() -> string {
+        @tr("yes")
+    }
+
+    public pure function no() -> string {
+        @tr("no")
+    }
+
     // An account problem (Problem in src/account.rs): its kind, and the detail the system gave, untranslated.
     public pure function account-problem(kind: string, detail: string) -> string {
         if kind == "needs-agent" {

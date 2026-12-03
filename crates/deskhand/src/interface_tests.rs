@@ -8,7 +8,7 @@ use i_slint_backend_testing::ElementHandle;
 use slint::platform::PointerEventButton;
 use slint::{ComponentHandle, LogicalPosition, LogicalSize, ModelRc, SharedString, VecModel};
 
-use crate::{MainWindow, OverviewItem, TicketRow};
+use crate::{MainWindow, OverviewItem, SideField, TicketRow};
 
 fn window() -> MainWindow {
     i_slint_backend_testing::init_no_event_loop();
@@ -132,4 +132,97 @@ fn dragging_a_splitter_resizes_the_pane_within_its_limits() {
         .unwrap();
     splitter.mock_drag(LogicalPosition::new(10.0, y), PointerEventButton::Left);
     assert_eq!(ui.get_views_width(), 140.0);
+}
+
+/// A ticket open with its sidebar: a pending state waiting for its date, and two tags.
+fn with_sidebar(ui: &MainWindow) {
+    connected(ui);
+    ui.set_current_ticket(12);
+    ui.set_thread_heading("#20012".into());
+    ui.set_thread_title("VPN drops".into());
+    let strings = |items: &[&str]| {
+        ModelRc::from(Rc::new(VecModel::from(
+            items
+                .iter()
+                .map(|s| SharedString::from(*s))
+                .collect::<Vec<_>>(),
+        )))
+    };
+    let state = SideField {
+        name: "state_id".into(),
+        label: "State".into(),
+        kind: "select".into(),
+        labels: strings(&["open", "pending reminder"]),
+        values: strings(&["2", "3"]),
+        index: 1,
+        ..Default::default()
+    };
+    let pending = SideField {
+        name: "pending_time".into(),
+        label: "Pending till".into(),
+        kind: "datetime".into(),
+        mandatory: true,
+        missing: true,
+        pending: true,
+        ..Default::default()
+    };
+    ui.set_side_fields(ModelRc::from(Rc::new(VecModel::from(vec![state, pending]))));
+    ui.set_side_tags(strings(&["vpn", "urgent"]));
+    ui.set_side_customer_name("Nicole Braun".into());
+    ui.set_side_ready(true);
+}
+
+#[test]
+fn sidebar_buttons_reach_rust() {
+    let ui = window();
+    with_sidebar(&ui);
+    let calls = Rc::new(RefCell::new(Vec::new()));
+    let c = calls.clone();
+    ui.on_side_shortcut(move |name, which| c.borrow_mut().push(format!("{name} {which}")));
+    let c = calls.clone();
+    ui.on_side_follow_toggled(move || c.borrow_mut().push("follow".into()));
+    let c = calls.clone();
+    ui.on_side_tag_removed(move |tag| c.borrow_mut().push(format!("untag {tag}")));
+
+    labelled(&ui, "Tomorrow 9:00").mock_single_click(PointerEventButton::Left);
+    labelled(&ui, "Follow").mock_single_click(PointerEventButton::Left);
+    // Everything stays inside the window (a row wider than the sidebar used to push the tags out of it).
+    for e in ElementHandle::find_by_accessible_label(&ui, "✕") {
+        assert!(e.absolute_position().x + e.size().width <= 1280.0);
+    }
+    // The first ✕ is the first tag's.
+    labelled(&ui, "✕").mock_single_click(PointerEventButton::Left);
+    assert_eq!(
+        *calls.borrow(),
+        ["pending_time tomorrow", "follow", "untag vpn"]
+    );
+    // The customer card and the field labels show; the mandatory one is marked.
+    labelled(&ui, "Nicole Braun");
+    labelled(&ui, "Pending till *");
+}
+
+#[test]
+fn sidebar_folds_and_its_splitter_grows_it_leftwards() {
+    let ui = window();
+    with_sidebar(&ui);
+    let splitters =
+        || ElementHandle::find_by_element_type_name(&ui, "Splitter").collect::<Vec<_>>();
+    assert_eq!(splitters().len(), 3);
+    let side = splitters().pop().unwrap();
+    let start = ui.get_sidebar_width();
+    let centre = side.absolute_position().x + side.size().width / 2.0;
+    let y = side.absolute_position().y + 300.0;
+    side.mock_drag(
+        LogicalPosition::new(centre - 50.0, y),
+        PointerEventButton::Left,
+    );
+    assert!(
+        (ui.get_sidebar_width() - (start + 50.0)).abs() < 1.0,
+        "{}",
+        ui.get_sidebar_width()
+    );
+
+    labelled(&ui, "⟩").mock_single_click(PointerEventButton::Left);
+    assert!(!ui.get_sidebar_open());
+    assert_eq!(splitters().len(), 2);
 }

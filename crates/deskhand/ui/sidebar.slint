@@ -1,0 +1,161 @@
+// The ticket's sidebar, right of the thread: follow button, customer card, the editable fields (Zammad's own and
+// custom ones, as its core workflow allows) and tags. Every change is saved at once; Rust does the saving.
+import { Button, LineEdit, ScrollView, Palette, Date, Time } from "std-widgets.slint";
+import { SideField, SideFieldView } from "side-field.slint";
+
+export { SideField }
+
+export component Sidebar inherits Rectangle {
+    in property <bool> following;
+    in property <string> customer-name;
+    in property <string> customer-email;
+    in property <string> customer-phone;
+    in property <string> customer-organization;
+    in property <[SideField]> fields;
+    in property <[string]> tags;
+    in property <[string]> tag-suggestions;
+    // Saving, or a change that could not be saved (the field shows its old value again).
+    in property <string> status;
+    in property <bool> status-is-error;
+
+    callback follow-toggled();
+    callback field-changed(name: string, value: string);
+    callback field-toggled(name: string, value: string, on: bool);
+    callback date-picked(name: string, date: Date, time: Time);
+    callback shortcut(name: string, which: string);
+    callback editing(on: bool);
+    callback tag-typed(text: string);
+    callback tag-added(tag: string);
+    callback tag-removed(tag: string);
+
+    background: Palette.alternate-background;
+
+    scroll := ScrollView {
+        VerticalLayout {
+            // Never wider than the sidebar: a long value wraps or elides instead of scrolling sideways.
+            width: scroll.visible-width;
+            padding: 12px;
+            spacing: 12px;
+            alignment: start;
+
+            Button {
+                text: root.following ? @tr("Unfollow") : @tr("Follow");
+                clicked => {
+                    root.follow-toggled();
+                }
+            }
+
+            // At the top, so it shows whatever the scroll position.
+            if root.status != "": Text {
+                text: root.status;
+                wrap: word-wrap;
+                color: root.status-is-error ? #d13438 : Palette.foreground.transparentize(30%);
+            }
+
+            // Customer card, read-only.
+            if root.customer-name != "": VerticalLayout {
+                spacing: 2px;
+
+                Text {
+                    text: @tr("Customer");
+                    font-size: 12px;
+                    color: Palette.foreground.transparentize(30%);
+                }
+
+                Text {
+                    text: root.customer-name;
+                    font-weight: 600;
+                    wrap: word-wrap;
+                }
+
+                if root.customer-organization != "": Text {
+                    text: root.customer-organization;
+                    wrap: word-wrap;
+                }
+
+                if root.customer-email != "": Text {
+                    text: root.customer-email;
+                    wrap: word-wrap;
+                }
+
+                if root.customer-phone != "": Text {
+                    text: root.customer-phone;
+                }
+            }
+
+            for field in root.fields: SideFieldView {
+                field: field;
+                value-changed(value) => {
+                    root.field-changed(field.name, value);
+                }
+                toggled(value, on) => {
+                    root.field-toggled(field.name, value, on);
+                }
+                date-picked(date, time) => {
+                    root.date-picked(field.name, date, time);
+                }
+                shortcut(which) => {
+                    root.shortcut(field.name, which);
+                }
+                editing(on) => {
+                    root.editing(on);
+                }
+            }
+
+            // Tags: each with its remove button, and a box that suggests existing ones as the agent types.
+            VerticalLayout {
+                spacing: 4px;
+
+                Text {
+                    text: @tr("Tags");
+                    font-size: 12px;
+                    color: Palette.foreground.transparentize(30%);
+                }
+
+                for tag in root.tags: HorizontalLayout {
+                    spacing: 4px;
+
+                    Text {
+                        text: tag;
+                        vertical-alignment: center;
+                        overflow: elide;
+                        horizontal-stretch: 1;
+                    }
+
+                    Button {
+                        text: "✕";
+                        clicked => {
+                            root.tag-removed(tag);
+                        }
+                    }
+                }
+
+                tag-input := LineEdit {
+                    placeholder-text: @tr("Add a tag");
+                    edited(text) => {
+                        root.tag-typed(text);
+                    }
+                    accepted(text) => {
+                        if text != "" {
+                            root.tag-added(text);
+                            self.text = "";
+                            root.tag-typed("");
+                        }
+                    }
+                    changed has-focus => {
+                        root.editing(self.has-focus);
+                    }
+                }
+
+                for suggestion in root.tag-suggestions: Button {
+                    text: suggestion;
+                    clicked => {
+                        root.tag-added(suggestion);
+                        tag-input.text = "";
+                        root.tag-typed("");
+                    }
+                }
+            }
+        }
+    }
+}
