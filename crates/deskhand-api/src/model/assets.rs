@@ -28,7 +28,7 @@ pub struct Mention {
 }
 
 /// Keys come as strings (`"3"`); a key that is not a number is a decoding error, not a silent skip.
-fn by_id<'de, D, T>(d: D) -> Result<HashMap<u64, T>, D::Error>
+pub(crate) fn by_id<'de, D, T>(d: D) -> Result<HashMap<u64, T>, D::Error>
 where
     D: serde::Deserializer<'de>,
     T: Deserialize<'de>,

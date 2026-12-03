@@ -134,3 +134,44 @@ fn core_workflow_restricts_owners_and_shows_pending_time() {
     }
     assert!(flow.shows("pending_time"));
 }
+
+fn fixture_text(name: &str) -> String {
+    let path = format!("{}/tests/fixtures/{name}", env!("CARGO_MANIFEST_DIR"));
+    std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{path}: {e}"))
+}
+
+#[test]
+fn instance_settings_and_reply_catalogs() {
+    let instance = deskhand_api::model::decode_instance(&fixture_text("signshow.json")).unwrap();
+    assert!(!instance.attributes.is_empty());
+    let s = &instance.settings;
+    assert!(!s.email_subject && !s.full_quote && s.note_internal);
+    assert!(s.time_accounting && s.time_accounting_types);
+    assert_eq!(s.time_accounting_unit, "minute");
+    assert_eq!(s.time_accounting_type_default, Some(1));
+    let signature = instance
+        .group_signature(1)
+        .expect("group 1 has a signature");
+    assert!(signature.body.contains("#{user.firstname}"));
+    assert!(instance.is_system_address(" Support@Example.com"));
+    assert!(!instance.is_system_address("nicole.braun@zammad.org"));
+    let keywords: Vec<_> = instance
+        .text_modules_for(1)
+        .filter_map(|m| m.keywords.as_deref())
+        .collect();
+    assert_eq!(keywords, ["hola", "gracias"]);
+    assert_eq!(instance.time_types.len(), 2);
+}
+
+#[test]
+fn shared_draft_with_author() {
+    let draft = deskhand_api::model::decode_shared_draft(&fixture_text("shared_draft.json"))
+        .unwrap()
+        .expect("the ticket has a draft");
+    assert_eq!(draft.id, 1);
+    assert_eq!(draft.body(), "<p>Borrador de prueba</p>");
+    assert_eq!(draft.author.unwrap().login, "admin@example.com");
+    let none =
+        deskhand_api::model::decode_shared_draft(r#"{"shared_draft_id":null,"assets":null}"#);
+    assert!(none.unwrap().is_none());
+}

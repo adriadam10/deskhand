@@ -7,8 +7,9 @@ use url::Url;
 
 use crate::error::{Error, Result};
 use crate::model::{
-    Article, Attribute, Group, OverviewPage, OverviewSummary, Priority, State, Ticket,
-    TicketDetail, User, Workflow, decode_overview_page, decode_ticket_detail,
+    Article, Attribute, Group, Instance, NewArticle, OverviewPage, OverviewSummary, Priority,
+    SharedDraft, State, Ticket, TicketDetail, User, Workflow, decode_instance,
+    decode_overview_page, decode_shared_draft, decode_ticket_detail,
 };
 
 /// A connection to one Zammad instance, authenticated with a personal access token.
@@ -86,21 +87,16 @@ impl Client {
         self.get_json(&format!("tickets/{id}"), &[]).await
     }
 
-    /// Every ticket attribute with its label, custom fields included (the `models.Ticket` of `GET /signshow`,
-    /// which the web UI loads at start; ~180 KB once per connection). For list headers and cells before any
-    /// ticket is open.
+    /// What `GET /signshow` says about the instance, which the web UI loads at start (~180 KB, once per
+    /// connection): every ticket attribute with its label (list headers and cells before any ticket is open),
+    /// the settings that shape a reply and the signatures, system addresses, text modules and time types.
+    pub async fn instance(&self) -> Result<Instance> {
+        Ok(decode_instance(&self.get_text("signshow", &[]).await?)?)
+    }
+
+    /// Only the ticket attributes of [`Self::instance`].
     pub async fn ticket_attributes(&self) -> Result<Vec<Attribute>> {
-        #[derive(serde::Deserialize)]
-        struct Models {
-            #[serde(rename = "Ticket")]
-            ticket: Vec<Attribute>,
-        }
-        #[derive(serde::Deserialize)]
-        struct SignShow {
-            models: Models,
-        }
-        let answer: SignShow = self.get_json("signshow", &[]).await?;
-        Ok(answer.models.ticket)
+        Ok(self.instance().await?.attributes)
     }
 
     /// The ticket with what its sidebar needs: form attributes, tags, followers, customer and organization.
@@ -197,6 +193,61 @@ impl Client {
 
     pub async fn groups(&self) -> Result<Vec<Group>> {
         self.get_json("groups", &[]).await
+    }
+
+    /// Adds an article to a ticket without changing the ticket. Returns it as stored.
+    pub async fn create_article(&self, ticket_id: u64, article: &NewArticle) -> Result<Article> {
+        let mut article = article.clone();
+        article.ticket_id = Some(ticket_id);
+        let body = serde_json::to_value(&article)?;
+        let text = self.send(Method::POST, "ticket_articles", &body).await?;
+        Ok(serde_json::from_str(&text)?)
+    }
+
+    /// Changes the ticket (`fields`, such as `state_id` and `pending_time`) and adds the article in one request:
+    /// Zammad stores both or neither. With `shared_draft_id`, Zammad deletes that shared draft once sent.
+    pub async fn reply_and_update(
+        &self,
+        ticket_id: u64,
+        fields: &Map<String, Value>,
+        article: &NewArticle,
+        shared_draft_id: Option<u64>,
+    ) -> Result<Ticket> {
+        let mut article = article.clone();
+        article.ticket_id = None;
+        let mut article = serde_json::to_value(&article)?;
+        if let (Some(id), Some(a)) = (shared_draft_id, article.as_object_mut()) {
+            // Inside the article, where `tickets_controller.rb#handle_shared_draft` looks for it.
+            a.insert("shared_draft_id".into(), id.into());
+        }
+        let mut body = fields.clone();
+        body.insert("article".into(), article);
+        let text = self
+            .send(
+                Method::PUT,
+                &format!("tickets/{ticket_id}"),
+                &Value::Object(body),
+            )
+            .await?;
+        Ok(serde_json::from_str(&text)?)
+    }
+
+    /// The ticket's shared draft, if a colleague saved one from the web.
+    pub async fn shared_draft(&self, ticket_id: u64) -> Result<Option<SharedDraft>> {
+        let text = self
+            .get_text(&format!("tickets/{ticket_id}/shared_draft"), &[])
+            .await?;
+        Ok(decode_shared_draft(&text)?)
+    }
+
+    pub async fn delete_shared_draft(&self, ticket_id: u64) -> Result<()> {
+        self.send(
+            Method::DELETE,
+            &format!("tickets/{ticket_id}/shared_draft"),
+            &Value::Null,
+        )
+        .await?;
+        Ok(())
     }
 
     /// Bytes of an attachment, including inline images (`/api/v1/ticket_attachment/T/A/ID` in article HTML).

@@ -5,6 +5,8 @@ mod article;
 mod assets;
 mod attribute;
 mod catalog;
+mod instance;
+mod new_article;
 mod overview;
 mod ticket;
 mod ticket_detail;
@@ -15,6 +17,10 @@ pub use article::{Article, Attachment};
 pub use assets::{Assets, Mention};
 pub use attribute::{Attribute, Choice, text};
 pub use catalog::{Group, Organization, Priority, State};
+pub use instance::{
+    EmailAddress, Instance, ReplyGroup, ReplySettings, Signature, TextModule, TimeType,
+};
+pub use new_article::{ArticleKind, NewArticle, NewAttachment, SharedDraft};
 pub use overview::{OverviewPage, OverviewRef, OverviewSummary, SortOrder};
 pub use ticket::Ticket;
 pub use ticket_detail::TicketDetail;
@@ -32,6 +38,18 @@ pub fn decode_overview_page(json: &str) -> serde_json::Result<OverviewPage> {
 pub fn decode_ticket_detail(json: &str) -> serde_json::Result<TicketDetail> {
     let raw: ticket_detail::RawTicketDetail = serde_json::from_str(json)?;
     TicketDetail::try_from(raw).map_err(serde::de::Error::custom)
+}
+
+/// Decodes the answer of `GET /signshow` (what [`crate::Client::instance`] does).
+pub fn decode_instance(json: &str) -> serde_json::Result<Instance> {
+    let raw: instance::RawSignShow = serde_json::from_str(json)?;
+    Instance::try_from(raw)
+}
+
+/// Decodes the answer of `GET /tickets/:id/shared_draft`: `None` when the ticket has no shared draft.
+pub fn decode_shared_draft(json: &str) -> serde_json::Result<Option<SharedDraft>> {
+    serde_json::from_str::<new_article::RawSharedDraft>(json)
+        .map(new_article::RawSharedDraft::into_draft)
 }
 
 /// Zammad sends some numbers as strings (attachment `size`); accepts both.

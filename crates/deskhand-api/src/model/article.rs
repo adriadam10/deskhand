@@ -10,6 +10,12 @@ pub struct Article {
     pub to: Option<String>,
     pub cc: Option<String>,
     pub subject: Option<String>,
+    /// Where the customer asked replies to go, if not to `from`.
+    #[serde(default)]
+    pub reply_to: Option<String>,
+    /// The email's `Message-ID`: a reply sends it as `in_reply_to` to stay in the same thread.
+    #[serde(default)]
+    pub message_id: Option<String>,
     #[serde(default)]
     pub body: String,
     /// `text/html` or `text/plain`.
