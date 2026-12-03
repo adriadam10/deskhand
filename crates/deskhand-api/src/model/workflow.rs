@@ -26,6 +26,10 @@ pub struct Workflow {
     pub select: Map<String, Value>,
     #[serde(default)]
     pub fill_in: Map<String, Value>,
+    /// Extra answers of custom workflow modules, such as `time_accounting` (an article sent with these values
+    /// should say how long it took).
+    #[serde(default)]
+    pub flags: Map<String, Value>,
     /// The records the restricted values point to (the owners a group allows, for their names).
     #[serde(default)]
     pub assets: Assets,

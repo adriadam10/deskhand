@@ -13,12 +13,21 @@ publish = false
 mcp = ["slint/mcp"]
 
 [dependencies]
+# Clipboard images and files copied in the file manager become attachments (Slint has no clipboard API). The data
+# control protocol reads the Wayland clipboard without a window of its own (measured on KWin).
+arboard = { version = "3.7.0", features = ["wayland-data-control"] }
 deskhand-api.workspace = true
 deskhand-html.workspace = true
 dirs = "7.0.0"
 # The system keyring (on Linux, Secret Service: KWallet or GNOME Keyring); the token never goes to a file.
 jiff = "1.1.0"
 keyring = "4.2.0"
+# A pasted image as the PNG attachment sent to Zammad.
+png = "0.18.1"
+# Markdown of the reply editor to the HTML sent to Zammad (already built for Slint, so no new crate).
+pulldown-cmark = { version = "0.13.6", default-features = false, features = ["html"] }
+# The desktop's file chooser for attachments, through the XDG portal (KDE's or GNOME's own dialog).
+rfd = "0.18.0"
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
 slint.workspace = true

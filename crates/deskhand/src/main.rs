@@ -8,6 +8,7 @@ mod columns;
 mod config;
 #[cfg(test)]
 mod interface_tests;
+mod reply;
 mod sidebar;
 mod ticket_view;
 mod views;
@@ -51,6 +52,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     ui.set_list_width(config.window.list_width);
     ui.set_sidebar_width(config.window.sidebar_width);
     ui.set_sidebar_open(config.window.sidebar_open);
+    ui.global::<Reply>()
+        .set_editor_height(config.window.reply_height.max(180.0));
 
     let saved = config.account().cloned();
     let app = Arc::new(App {
@@ -80,6 +83,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 
 fn save_window_state(ui: &MainWindow, app: &App) {
+    // A draft typed in the last second is written before the app goes.
+    reply::flush(ui);
     let size = ui.window().size().to_logical(ui.window().scale_factor());
     {
         let mut config = app.config.lock().unwrap();
@@ -172,6 +177,7 @@ fn wire_callbacks(ui: &MainWindow, app: &Arc<App>) {
         }
     });
     wire_sidebar(ui, app);
+    reply::wire(ui, app);
     let weak = ui.as_weak();
     ui.on_thread_view_changed(move || {
         if let Some(ui) = weak.upgrade() {

@@ -31,6 +31,9 @@ pub struct Article {
     pub kind: String,
     pub created_at: String,
     pub created_by_id: u64,
+    /// Login of the author (usually their email), as the article list gives it.
+    #[serde(default)]
+    pub created_by: Option<String>,
     #[serde(default)]
     pub attachments: Vec<Attachment>,
 }

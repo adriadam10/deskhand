@@ -26,11 +26,11 @@ pub fn start(ui: &MainWindow, app: &Arc<App>) {
     };
     let (weak, app_c) = (ui.as_weak(), app.clone());
     app.runtime.spawn(async move {
-        let (groups, priorities, states, attributes) = tokio::join!(
+        let (groups, priorities, states, instance) = tokio::join!(
             client.groups(),
             client.priorities(),
             client.states(),
-            client.ticket_attributes()
+            client.instance()
         );
         match (groups, priorities, states) {
             (Ok(groups), Ok(priorities), Ok(states)) => {
@@ -39,19 +39,26 @@ pub fn start(ui: &MainWindow, app: &Arc<App>) {
                     priorities: priorities.into_iter().map(|p| (p.id, p)).collect(),
                     states: states.into_iter().map(|s| (s.id, s)).collect(),
                     attributes: HashMap::new(),
+                    instance: None,
                 };
             }
             (Err(e), _, _) | (_, Err(e), _) | (_, _, Err(e)) => {
                 eprintln!("deskhand: could not load groups, priorities and states: {e}")
             }
         }
-        // Without them, custom columns show their internal name and value: worth a log line, not an error.
-        match attributes {
-            Ok(list) => {
-                app_c.catalogs.lock().unwrap().attributes =
-                    list.into_iter().map(|a| (a.name.clone(), a)).collect()
+        // Without it, custom columns show their internal name and value and replies go without signature or text
+        // modules: worth a log line, not an error.
+        match instance {
+            Ok(instance) => {
+                let mut catalogs = app_c.catalogs.lock().unwrap();
+                catalogs.attributes = instance
+                    .attributes
+                    .iter()
+                    .map(|a| (a.name.clone(), a.clone()))
+                    .collect();
+                catalogs.instance = Some(Arc::new(instance));
             }
-            Err(e) => eprintln!("deskhand: could not load the ticket attributes: {e}"),
+            Err(e) => eprintln!("deskhand: could not load the instance settings: {e}"),
         }
         let _ = weak.upgrade_in_event_loop(move |ui| refresh_overviews(&ui, &app_c, true));
     });

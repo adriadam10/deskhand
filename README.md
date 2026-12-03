@@ -8,8 +8,9 @@
 
 Work your tickets from the desktop without a browser tab: views, threads, replies, notifications in the system tray.
 
-> **Status: early development.** Account, views, ticket list and thread work; the ticket sidebar (state, priority,
-> owner, group, custom fields, title, tags, follow) is the first part that changes tickets. Replies come next.
+> **Status: early development.** Account, views, ticket list and thread work; tickets can be changed from the
+> sidebar (state, priority, owner, group, custom fields, title, tags, follow) and answered from the reply editor
+> under the thread (email, note, call). Notifications come next.
 
 deskhand is an independent project, not affiliated with or endorsed by the Zammad Foundation or Zammad GmbH.
 

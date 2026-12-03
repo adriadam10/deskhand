@@ -226,3 +226,73 @@ fn sidebar_folds_and_its_splitter_grows_it_leftwards() {
     assert!(!ui.get_sidebar_open());
     assert_eq!(splitters().len(), 2);
 }
+
+fn press(ui: &MainWindow, text: &str) {
+    use slint::platform::WindowEvent;
+    let text = SharedString::from(text);
+    ui.window()
+        .dispatch_event(WindowEvent::KeyPressed { text: text.clone() });
+    ui.window()
+        .dispatch_event(WindowEvent::KeyReleased { text });
+}
+
+#[test]
+fn reply_buttons_send_menu_and_keys_reach_rust() {
+    use crate::Reply;
+    let ui = window();
+    with_sidebar(&ui);
+    let reply = ui.global::<Reply>();
+    reply.set_available(true);
+    reply.set_can_email(true);
+    let calls = Rc::new(RefCell::new(Vec::new()));
+    let c = calls.clone();
+    reply.on_start(move |kind, all| c.borrow_mut().push(format!("start {kind} {all}")));
+    let c = calls.clone();
+    reply.on_send(move |how| c.borrow_mut().push(format!("send {how}")));
+    let c = calls.clone();
+    reply.on_suggestion_chosen(move |i| c.borrow_mut().push(format!("module {i}")));
+    let c = calls.clone();
+    reply.on_fold(move || c.borrow_mut().push("fold".into()));
+
+    // Folded: Reply all only when there is more than one address to answer.
+    assert!(
+        ElementHandle::find_by_accessible_label(&ui, "Reply all")
+            .next()
+            .is_none()
+    );
+    labelled(&ui, "Note").mock_single_click(PointerEventButton::Left);
+    reply.set_kind(1);
+    reply.set_open(true);
+
+    // Open: everything inside the window, Send and the state menu.
+    let send = labelled(&ui, "Send");
+    assert!(send.absolute_position().x + send.size().width <= 1280.0);
+    send.mock_single_click(PointerEventButton::Left);
+    labelled(&ui, "Send and change state").mock_single_click(PointerEventButton::Left);
+    labelled(&ui, "Send and close").mock_single_click(PointerEventButton::Left);
+
+    // `::` suggestions: arrows move, Enter picks; Esc folds.
+    let input =
+        ElementHandle::find_by_accessible_label(&ui, "Write in Markdown; :: inserts a text module")
+            .find(|e| e.accessible_value().is_some())
+            .expect("the markdown input");
+    input.mock_single_click(PointerEventButton::Left);
+    reply.set_suggestions(ModelRc::from(Rc::new(VecModel::from(vec![
+        SharedString::from("Greeting · hi"),
+        SharedString::from("Thanks"),
+    ]))));
+    press(&ui, "\u{F701}"); // down arrow
+    press(&ui, "\n");
+    reply.set_suggestions(ModelRc::default());
+    press(&ui, "\u{1b}");
+    assert_eq!(
+        *calls.borrow(),
+        [
+            "start 1 false",
+            "send send",
+            "send close",
+            "module 1",
+            "fold"
+        ]
+    );
+}

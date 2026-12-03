@@ -13,9 +13,9 @@ flowchart LR
 
 | Crate | Depends on | Role |
 |---|---|---|
-| `deskhand-api` | reqwest, serde | Calls the REST API with a personal access token; typed models for users, overviews, tickets, articles, catalogs, form attributes and core workflow answers; ticket updates, tags and follows, with a read-only switch |
+| `deskhand-api` | reqwest, serde | Calls the REST API with a personal access token; typed models for users, overviews, tickets, articles, catalogs, form attributes, core workflow answers and the instance's reply settings; ticket updates, tags, follows, new articles (with attachments and a state change in one request) and shared drafts, with a read-only switch |
 | `deskhand-html` | Blitz, ammonia | Sanitizes article HTML and paints it to pixels; inline images come from `/api/v1/ticket_attachment/…`, remote content is blocked |
-| `deskhand` | both, Slint | Three-pane window (`fluent` style, software renderer), account setup, polling |
+| `deskhand` | both, Slint, pulldown-cmark, arboard, rfd | Three-pane window (`fluent` style, software renderer), account setup, polling, sidebar, reply editor (Markdown to HTML, local drafts, attachments from the file chooser or the clipboard) |
 
 ## Choices
 
@@ -37,3 +37,13 @@ flowchart LR
   the app against a production instance.
 - **Group signature.** The API does not add it when posting an article; the client fetches the group's signature and
   fills in its placeholders, as the web UI does.
+- **Replies like the web.** Recipients, "reply all", quoting and the time accounting question follow the web UI
+  (Zammad 7.3's `email/reply.ts`, the `ui_ticket_zoom_article_*` settings and the core workflow's `time_accounting`
+  flag); the editor holds Markdown and sends HTML with the signature before the quote. Text modules, signatures,
+  system addresses and time types come from `GET /signshow`, which any agent can read.
+- **Attachments by paste, not drop.** Slint 1.19 on winit 0.30 does not receive files dropped from another app on
+  Wayland; files copied in the file manager and pasted with Ctrl+V (`text/uri-list` on the clipboard) and pasted
+  images are attached instead, besides the XDG file chooser.
+- **Local drafts.** What is being written is saved a second after the last key to the user's data directory, one file
+  per ticket, so closing the app loses nothing; colleagues' shared drafts from the web can be loaded and are deleted
+  by Zammad when the reply is sent.

@@ -34,6 +34,8 @@ pub struct WindowState {
     pub sidebar_open: bool,
     /// The overview open when the app was closed (its `link`).
     pub last_view: Option<String>,
+    /// Height of the open reply editor under the thread.
+    pub reply_height: f32,
 }
 
 impl Default for WindowState {
@@ -46,6 +48,7 @@ impl Default for WindowState {
             sidebar_width: 280.0,
             sidebar_open: true,
             last_view: None,
+            reply_height: 300.0,
         }
     }
 }

@@ -17,8 +17,10 @@ use slint::{ComponentHandle, Model, ModelRc, SharedPixelBuffer, SharedString, Ve
 
 use crate::{App, MainWindow, Texts, ThreadRow};
 
+mod answer;
 mod select;
 
+pub use answer::{answered, article};
 pub use select::{pointer, select_all, selected_text};
 
 const HEADER_HEIGHT: f32 = 52.0;
@@ -32,6 +34,8 @@ const ROW_TILE: i32 = 1;
 
 struct Thread {
     ticket_id: u64,
+    /// The articles and their sanitized HTML, for replying to and quoting them.
+    articles: Vec<(Article, String)>,
     views: Vec<ArticleView>,
     model: Rc<VecModel<ThreadRow>>,
     /// Top of each row in the list, in logical pixels.
@@ -63,7 +67,7 @@ pub fn open(ui: &MainWindow, app: &Arc<App>, ticket_id: u64) {
     ui.set_thread_rows(ModelRc::default());
     ui.set_thread_heading(SharedString::new());
     ui.set_thread_status(ui.global::<Texts>().invoke_loading());
-    let weak = ui.as_weak();
+    let (weak, app_c) = (ui.as_weak(), app.clone());
     app.runtime.spawn(async move {
         let result = fetch(&client, ticket_id).await;
         let _ = weak.upgrade_in_event_loop(move |ui| {
@@ -71,7 +75,11 @@ pub fn open(ui: &MainWindow, app: &Arc<App>, ticket_id: u64) {
                 return; // The agent moved on to another ticket meanwhile.
             }
             match result {
-                Ok((ticket, fetched)) => show(&ui, ticket, fetched),
+                Ok((ticket, fetched)) => {
+                    let group = ticket.group_id;
+                    show(&ui, ticket, fetched);
+                    crate::reply::thread_loaded(&ui, &app_c, ticket_id, group);
+                }
                 Err(e) => ui.set_thread_status(
                     ui.global::<Texts>()
                         .invoke_ticket_failed(e.to_string().into()),
@@ -82,6 +90,7 @@ pub fn open(ui: &MainWindow, app: &Arc<App>, ticket_id: u64) {
 }
 
 pub fn clear(ui: &MainWindow) {
+    crate::reply::closed(ui);
     THREAD.with(|t| t.borrow_mut().take());
     ui.set_thread_rows(ModelRc::default());
     ui.set_thread_heading(SharedString::new());
@@ -141,11 +150,13 @@ fn show(ui: &MainWindow, ticket: Ticket, fetched: Vec<Fetched>) {
     let width = body_width(ui);
     let scale = ui.window().scale_factor();
     let mut views = Vec::with_capacity(fetched.len());
+    let mut articles = Vec::with_capacity(fetched.len());
     let mut rows = Vec::new();
     for (index, f) in fetched.into_iter().enumerate() {
         let view = ArticleView::new(&f.html, f.images, width, scale);
         push_rows(&mut rows, index, &f.article, &view);
         views.push(view);
+        articles.push((f.article, f.html));
     }
     let (tops, total) = row_tops(&rows);
     let model = Rc::new(VecModel::from(rows));
@@ -153,6 +164,7 @@ fn show(ui: &MainWindow, ticket: Ticket, fetched: Vec<Fetched>) {
     THREAD.with(|t| {
         *t.borrow_mut() = Some(Thread {
             ticket_id: ticket.id,
+            articles,
             views,
             model: model.clone(),
             tops,

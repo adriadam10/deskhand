@@ -2,6 +2,7 @@
 // tile of its body). ListView recycles its rows, so tiles are not asked for per row: every scroll or resize reports
 // that the visible span changed and Rust paints the tiles inside it.
 import { ListView, Palette, Button } from "std-widgets.slint";
+import { ReplyEditor } from "reply-editor.slint";
 
 export struct ThreadRow {
     // 0: article header, 1: a tile of the article body.
@@ -259,5 +260,7 @@ export component TicketView inherits Rectangle {
                 }
             }
         }
+
+        ReplyEditor { }
     }
 }

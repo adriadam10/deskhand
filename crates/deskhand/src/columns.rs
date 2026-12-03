@@ -15,6 +15,8 @@ pub struct Catalogs {
     pub states: HashMap<u64, State>,
     /// Ticket attributes by name, for the labels of custom columns and of their choices.
     pub attributes: HashMap<String, Attribute>,
+    /// Reply settings and catalogs (signatures, text modules…), from `GET /signshow`.
+    pub instance: Option<std::sync::Arc<deskhand_api::model::Instance>>,
 }
 
 /// The title takes the spare room; short values get less.

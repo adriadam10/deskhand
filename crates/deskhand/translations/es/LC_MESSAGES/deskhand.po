@@ -4,7 +4,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: deskhand\n"
-"POT-Creation-Date: 2026-12-03 11:22+0000\n"
+"POT-Creation-Date: 2026-12-03 12:49+0000\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -55,15 +55,234 @@ msgctxt "LoginPage"
 msgid "Connect"
 msgstr "Conectar"
 
-#: crates/deskhand/ui/main-window.slint:176
+#: crates/deskhand/ui/main-window.slint:178
 msgctxt "MainWindow"
 msgid "No tickets in this view."
 msgstr "No hay tickets en esta vista."
 
-#: crates/deskhand/ui/main-window.slint:209
+#: crates/deskhand/ui/main-window.slint:212
 msgctxt "MainWindow"
 msgid "Select a ticket."
 msgstr "Elige un ticket."
+
+#: crates/deskhand/ui/reply-editor.slint:38
+msgctxt "ReplyEditor"
+msgid "Use draft"
+msgstr "Usar"
+
+#: crates/deskhand/ui/reply-editor.slint:53
+msgctxt "ReplyEditor"
+msgid "Reply"
+msgstr "Responder"
+
+#: crates/deskhand/ui/reply-editor.slint:59
+msgctxt "ReplyEditor"
+msgid "Reply all"
+msgstr "Responder a todos"
+
+#: crates/deskhand/ui/reply-editor.slint:65
+msgctxt "ReplyEditor"
+msgid "Note"
+msgstr "Nota"
+
+#: crates/deskhand/ui/reply-editor.slint:72
+msgctxt "ReplyEditor"
+msgid "Call"
+msgstr "Llamada"
+
+#: crates/deskhand/ui/reply-editor.slint:114
+msgctxt "ReplyEditor"
+msgid "Email"
+msgstr "Correo"
+
+#: crates/deskhand/ui/reply-editor.slint:123
+msgctxt "ReplyEditor"
+msgid "Internal"
+msgstr "Interna"
+
+#: crates/deskhand/ui/reply-editor.slint:128
+msgctxt "ReplyEditor"
+msgid "Incoming call"
+msgstr "Llamada entrante"
+
+#: crates/deskhand/ui/reply-editor.slint:128
+msgctxt "ReplyEditor"
+msgid "Outgoing call"
+msgstr "Llamada saliente"
+
+#: crates/deskhand/ui/reply-editor.slint:136
+msgctxt "ReplyEditor"
+msgid "Signature"
+msgstr "Firma"
+
+#: crates/deskhand/ui/reply-editor.slint:146
+msgctxt "ReplyEditor"
+msgid "Write"
+msgstr "Escribir"
+
+#: crates/deskhand/ui/reply-editor.slint:146
+msgctxt "ReplyEditor"
+msgid "Preview"
+msgstr "Vista previa"
+
+#: crates/deskhand/ui/reply-editor.slint:159
+msgctxt "ReplyEditor"
+msgid "To"
+msgstr "Para"
+
+#: crates/deskhand/ui/reply-editor.slint:176
+msgctxt "ReplyEditor"
+msgid "CC"
+msgstr "CC"
+
+#: crates/deskhand/ui/reply-editor.slint:191
+msgctxt "ReplyEditor"
+msgid "Subject"
+msgstr "Asunto"
+
+#: crates/deskhand/ui/reply-editor.slint:201
+msgctxt "ReplyEditor"
+msgid "Write in Markdown; :: inserts a text module"
+msgstr "Escribe en Markdown; :: inserta una plantilla"
+
+#: crates/deskhand/ui/reply-editor.slint:340
+msgctxt "ReplyEditor"
+msgid "Time"
+msgstr "Tiempo"
+
+#: crates/deskhand/ui/reply-editor.slint:370
+msgctxt "ReplyEditor"
+msgid "Attach"
+msgstr "Adjuntar"
+
+#: crates/deskhand/ui/reply-editor.slint:377
+msgctxt "ReplyEditor"
+msgid "Discard"
+msgstr "Descartar"
+
+#: crates/deskhand/ui/reply-send.slint:16
+msgctxt "SendButtons"
+msgid "Send"
+msgstr "Enviar"
+
+#: crates/deskhand/ui/reply-send.slint:26
+msgctxt "SendButtons"
+msgid "Send and change state"
+msgstr "Enviar y cambiar el estado"
+
+#: crates/deskhand/ui/reply-send.slint:51
+msgctxt "SendButtons"
+msgid "Send and close"
+msgstr "Enviar y cerrar"
+
+#: crates/deskhand/ui/reply-send.slint:52
+msgctxt "SendButtons"
+msgid "Send, pending until tomorrow 9:00"
+msgstr "Enviar y pendiente hasta mañana 9:00"
+
+#: crates/deskhand/ui/reply-send.slint:53
+msgctxt "SendButtons"
+msgid "Send, pending until Monday 9:00"
+msgstr "Enviar y pendiente hasta el lunes 9:00"
+
+#: crates/deskhand/ui/reply-send.slint:54
+msgctxt "SendButtons"
+msgid "Send, pending for a week"
+msgstr "Enviar y pendiente una semana"
+
+#: crates/deskhand/ui/reply-send.slint:55
+msgctxt "SendButtons"
+msgid "Send, pending until…"
+msgstr "Enviar y pendiente hasta…"
+
+#: crates/deskhand/ui/reply-send.slint:94
+msgctxt "SendButtons"
+msgid "Pending until"
+msgstr "Pendiente hasta"
+
+#: crates/deskhand/ui/reply-state.slint:66
+msgctxt "ReplyTexts"
+msgid "Attach files"
+msgstr "Adjuntar ficheros"
+
+#: crates/deskhand/ui/reply-state.slint:70
+msgctxt "ReplyTexts"
+msgid "Sending…"
+msgstr "Enviando…"
+
+#: crates/deskhand/ui/reply-state.slint:74
+msgctxt "ReplyTexts"
+msgid "Not sent: {}"
+msgstr "No se ha enviado: {}"
+
+#: crates/deskhand/ui/reply-state.slint:78
+msgctxt "ReplyTexts"
+msgid "Add at least one recipient."
+msgstr "Añade al menos un destinatario."
+
+#: crates/deskhand/ui/reply-state.slint:82
+msgctxt "ReplyTexts"
+msgid "Write something first."
+msgstr "Escribe algo antes de enviar."
+
+#: crates/deskhand/ui/reply-state.slint:86
+msgctxt "ReplyTexts"
+msgid ""
+"Zammad asks for the time spent: type it, or press Send again to send without "
+"it."
+msgstr ""
+"Zammad pide el tiempo dedicado: escríbelo o vuelve a pulsar Enviar para "
+"mandarlo sin él."
+
+#: crates/deskhand/ui/reply-state.slint:90
+msgctxt "ReplyTexts"
+msgid "The time must be a number."
+msgstr "El tiempo tiene que ser un número."
+
+#: crates/deskhand/ui/reply-state.slint:94
+msgctxt "ReplyTexts"
+msgid "Could not attach {}: {}"
+msgstr "No se ha podido adjuntar {}: {}"
+
+#: crates/deskhand/ui/reply-state.slint:98
+msgctxt "ReplyTexts"
+msgid "This Zammad has no “{}” state."
+msgstr "Este Zammad no tiene el estado «{}»."
+
+#: crates/deskhand/ui/reply-state.slint:103
+msgctxt "ReplyTexts"
+msgid "On {}, {} wrote:"
+msgstr "El {}, {} escribió:"
+
+#: crates/deskhand/ui/reply-state.slint:108
+msgctxt "ReplyTexts"
+msgid "Shared draft by {} ({})"
+msgstr "Borrador compartido de {} ({})"
+
+#: crates/deskhand/ui/reply-state.slint:113
+msgctxt "ReplyTexts"
+msgid "minutes"
+msgstr "minutos"
+
+#: crates/deskhand/ui/reply-state.slint:116
+msgctxt "ReplyTexts"
+msgid "hours"
+msgstr "horas"
+
+#: crates/deskhand/ui/reply-state.slint:119
+msgctxt "ReplyTexts"
+msgid "quarter hours"
+msgstr "cuartos de hora"
+
+#: crates/deskhand/ui/reply-state.slint:122
+msgctxt "ReplyTexts"
+msgid "days"
+msgstr "días"
+
+#: crates/deskhand/ui/reply-state.slint:125
+msgctxt "ReplyTexts"
+msgid "weeks"
+msgstr "semanas"
 
 #: crates/deskhand/ui/sidebar.slint:42
 msgctxt "Sidebar"
@@ -75,32 +294,32 @@ msgctxt "Sidebar"
 msgid "Follow"
 msgstr "Seguir"
 
-#: crates/deskhand/ui/sidebar.slint:53
+#: crates/deskhand/ui/sidebar.slint:60
 msgctxt "Sidebar"
 msgid "Customer"
 msgstr "Cliente"
 
-#: crates/deskhand/ui/sidebar.slint:103
+#: crates/deskhand/ui/sidebar.slint:110
 msgctxt "Sidebar"
 msgid "Tags"
 msgstr "Etiquetas"
 
-#: crates/deskhand/ui/sidebar.slint:127
+#: crates/deskhand/ui/sidebar.slint:134
 msgctxt "Sidebar"
 msgid "Add a tag"
 msgstr "Añadir etiqueta"
 
-#: crates/deskhand/ui/side-field.slint:125
+#: crates/deskhand/ui/side-field.slint:128
 msgctxt "SideFieldView"
 msgid "Tomorrow 9:00"
 msgstr "Mañana 9:00"
 
-#: crates/deskhand/ui/side-field.slint:132
+#: crates/deskhand/ui/side-field.slint:135
 msgctxt "SideFieldView"
 msgid "Monday 9:00"
 msgstr "Lunes 9:00"
 
-#: crates/deskhand/ui/side-field.slint:139
+#: crates/deskhand/ui/side-field.slint:142
 msgctxt "SideFieldView"
 msgid "+1 week"
 msgstr "+1 semana"
@@ -315,12 +534,12 @@ msgctxt "Texts"
 msgid "Articles"
 msgstr "Artículos"
 
-#: crates/deskhand/ui/ticket-view.slint:162
+#: crates/deskhand/ui/ticket-view.slint:168
 msgctxt "TicketView"
 msgid "Internal note"
 msgstr "Nota interna"
 
-#: crates/deskhand/ui/ticket-view.slint:168
+#: crates/deskhand/ui/ticket-view.slint:174
 msgctxt "TicketView"
 msgid "{n} remote image blocked"
 msgid_plural "{n} remote images blocked"

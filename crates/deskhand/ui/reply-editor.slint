@@ -1,0 +1,391 @@
+// The reply editor under the thread: folded into a row of buttons until the agent picks Reply, Reply all, Note or
+// Call, then the form for that article with a draggable top edge. Its state is the `Reply` global, which Rust
+// fills and listens to, so the main window does not carry every field.
+import {
+    Button,
+    CheckBox,
+    ComboBox,
+    LineEdit,
+    Palette,
+} from "std-widgets.slint";
+import { Reply } from "reply-state.slint";
+import { SendButtons } from "reply-send.slint";
+import { ReplyInput } from "reply-input.slint";
+
+
+export component ReplyEditor inherits Rectangle {
+    background: Palette.alternate-background;
+    height: !Reply.available ? 0px : Reply.open ? Reply.editor-height : Reply.shared-draft != "" ? 84px : 48px;
+    visible: Reply.available;
+
+    // A colleague left a shared draft in the web: one line above the buttons to take it.
+    if !Reply.open && Reply.shared-draft != "": HorizontalLayout {
+        y: 0;
+        height: 36px;
+        padding-left: 8px;
+        padding-right: 8px;
+        padding-top: 6px;
+        spacing: 8px;
+
+        Text {
+            text: Reply.shared-draft;
+            vertical-alignment: center;
+            overflow: elide;
+            horizontal-stretch: 1;
+        }
+
+        Button {
+            text: @tr("Use draft");
+            clicked => {
+                Reply.use-shared-draft();
+            }
+        }
+    }
+
+    if !Reply.open: HorizontalLayout {
+        y: parent.height - 48px;
+        height: 48px;
+        padding: 8px;
+        spacing: 8px;
+        alignment: start;
+
+        if Reply.can-email: Button {
+            text: @tr("Reply");
+            clicked => {
+                Reply.start(0, false);
+            }
+        }
+        if Reply.can-email && Reply.can-reply-all: Button {
+            text: @tr("Reply all");
+            clicked => {
+                Reply.start(0, true);
+            }
+        }
+        Button {
+            text: @tr("Note");
+            clicked => {
+                Reply.start(1, false);
+            }
+        }
+
+        Button {
+            text: @tr("Call");
+            clicked => {
+                Reply.start(2, false);
+            }
+        }
+    }
+
+    // Top edge: drag to make the editor taller or shorter.
+    if Reply.open: Rectangle {
+        y: 0;
+        height: 6px;
+        background: edge.has-hover || edge.pressed ? Palette.border : transparent;
+
+        edge := TouchArea {
+            mouse-cursor: row-resize;
+            property <length> start-height;
+            pointer-event(e) => {
+                if e.kind == PointerEventKind.down {
+                    self.start-height = Reply.editor-height;
+                }
+                if e.kind == PointerEventKind.up {
+                    Reply.height-changed();
+                }
+            }
+            moved => {
+                if self.pressed {
+                    Reply.editor-height = max(180px, self.start-height - (self.mouse-y - self.pressed-y));
+                }
+            }
+        }
+    }
+
+    if Reply.open: VerticalLayout {
+        padding: 8px;
+        padding-top: 8px;
+        spacing: 6px;
+
+        HorizontalLayout {
+            spacing: 8px;
+
+            ComboBox {
+                width: 110px;
+                model: Reply.can-email ? [@tr("Email"), @tr("Note"), @tr("Call")] : [@tr("Note"), @tr("Call")];
+                current-index: Reply.can-email ? Reply.kind : Reply.kind - 1;
+                selected => {
+                    Reply.kind = Reply.can-email ? self.current-index : self.current-index + 1;
+                    self.clear-focus();
+                }
+            }
+
+            if Reply.kind == 1: CheckBox {
+                text: @tr("Internal");
+                checked <=> Reply.internal;
+            }
+            if Reply.kind == 2: ComboBox {
+                width: 132px;
+                model: [@tr("Incoming call"), @tr("Outgoing call")];
+                current-index: Reply.incoming ? 0 : 1;
+                selected => {
+                    Reply.incoming = self.current-index == 0;
+                    self.clear-focus();
+                }
+            }
+            if Reply.kind == 0 && Reply.has-signature: CheckBox {
+                text: @tr("Signature");
+                checked <=> Reply.signature;
+            }
+
+            Rectangle {
+                horizontal-stretch: 1;
+            }
+
+            Button {
+                text: "👁";
+                accessible-label: Reply.preview ? @tr("Write") : @tr("Preview");
+                checkable: true;
+                checked: Reply.preview;
+                clicked => {
+                    Reply.toggle-preview();
+                }
+            }
+        }
+
+        if Reply.kind == 0: HorizontalLayout {
+            spacing: 8px;
+
+            Text {
+                text: @tr("To");
+                vertical-alignment: center;
+                width: 44px;
+            }
+
+            LineEdit {
+                min-width: 80px;
+                accessible-label: @tr("To");
+                text <=> Reply.to;
+                placeholder-text: @tr("To");
+            }
+        }
+
+        if Reply.kind == 0: HorizontalLayout {
+            spacing: 8px;
+
+            Text {
+                text: @tr("CC");
+                vertical-alignment: center;
+                width: 44px;
+            }
+
+            LineEdit {
+                min-width: 80px;
+                accessible-label: @tr("CC");
+                text <=> Reply.cc;
+                placeholder-text: @tr("CC");
+            }
+        }
+
+        if Reply.kind == 0 && Reply.show-subject: LineEdit {
+            text <=> Reply.subject;
+            placeholder-text: @tr("Subject");
+        }
+
+        Rectangle {
+            vertical-stretch: 1;
+            min-height: 60px;
+
+            input := ReplyInput {
+                visible: !Reply.preview;
+                text: Reply.text;
+                placeholder: @tr("Write in Markdown; :: inserts a text module");
+                init => {
+                    self.focus-text();
+                }
+                edited(text, cursor) => {
+                    Reply.text = text;
+                    Reply.edited(text, cursor);
+                }
+                paste-requested => {
+                    Reply.paste-requested()
+                }
+                key(event) => {
+                    if Reply.suggestions.length > 0 {
+                        if event.text == Key.DownArrow {
+                            Reply.suggestion = Math.min(Reply.suggestion + 1, Reply.suggestions.length - 1);
+                            return accept;
+                        }
+                        if event.text == Key.UpArrow {
+                            Reply.suggestion = Math.max(Reply.suggestion - 1, 0);
+                            return accept;
+                        }
+                        if event.text == Key.Return || event.text == Key.Tab {
+                            Reply.suggestion-chosen(Reply.suggestion);
+                            return accept;
+                        }
+                    }
+                    if event.text == Key.Return && event.modifiers.control {
+                        Reply.send("send");
+                        return accept;
+                    }
+                    if event.text == Key.Escape {
+                        Reply.fold();
+                        return accept;
+                    }
+                    reject
+                }
+            }
+
+            // Bumped by Rust after it set the text (draft, text module): put it in and the cursor where asked.
+            property <int> reset: Reply.text-reset;
+            changed reset => {
+                input.text = Reply.text;
+                input.set-cursor(Reply.reset-cursor);
+                input.focus-text();
+            }
+
+            if Reply.suggestions.length > 0 && !Reply.preview: Rectangle {
+                x: min(input.cursor-x, parent.width - 260px);
+                // Under the line if it fits, else above it, else under it anyway (over the buttons).
+                y: input.cursor-y + 22px + self.height <= parent.height || input.cursor-y - 4px - self.height < 0px ? input.cursor-y + 22px : input.cursor-y - 4px - self.height;
+                width: 260px;
+                height: min(Reply.suggestions.length, 6) * 26px + 4px;
+                background: Palette.background;
+                border-color: Palette.border;
+                border-width: 1px;
+                border-radius: 4px;
+                drop-shadow-blur: 6px;
+                drop-shadow-color: #00000040;
+
+                VerticalLayout {
+                    padding: 2px;
+
+                    for name[i] in Reply.suggestions: Rectangle {
+                        height: 26px;
+                        background: i == Reply.suggestion ? Palette.selection-background : transparent;
+
+                        Text {
+                            x: 8px;
+                            text: name;
+                            color: i == Reply.suggestion ? Palette.selection-foreground : Palette.foreground;
+                            vertical-alignment: center;
+                            overflow: elide;
+                            width: parent.width - 16px;
+                        }
+
+                        TouchArea {
+                            clicked => {
+                                Reply.suggestion-chosen(i);
+                            }
+                        }
+                    }
+                }
+            }
+
+            if Reply.preview: Rectangle {
+                background: white;
+                border-color: Palette.border;
+                border-width: 1px;
+                clip: true;
+
+                Flickable {
+                    content-height: Reply.preview-height;
+
+                    Image {
+                        source: Reply.preview-image;
+                        width: parent.width;
+                        height: Reply.preview-height;
+                        image-rendering: pixelated;
+                    }
+                }
+            }
+        }
+
+        if Reply.attachments.length > 0: HorizontalLayout {
+            spacing: 6px;
+            alignment: start;
+
+            for name[i] in Reply.attachments: Rectangle {
+                border-radius: 4px;
+                background: Palette.control-background;
+                height: 26px;
+                width: label.preferred-width + 34px;
+
+                label := Text {
+                    x: 8px;
+                    text: "📎 " + name;
+                    vertical-alignment: center;
+                }
+
+                Text {
+                    x: parent.width - 20px;
+                    text: "✕";
+                    vertical-alignment: center;
+
+                    TouchArea {
+                        clicked => {
+                            Reply.remove-attachment(i);
+                        }
+                    }
+                }
+            }
+        }
+
+        if Reply.time-enabled: HorizontalLayout {
+            spacing: 8px;
+            alignment: start;
+
+            if Reply.time-enabled: LineEdit {
+                width: 90px;
+                accessible-label: @tr("Time");
+                text <=> Reply.time;
+                placeholder-text: @tr("Time");
+                input-type: decimal;
+            }
+            if Reply.time-enabled: Text {
+                text: Reply.time-unit;
+                vertical-alignment: center;
+            }
+            if Reply.time-enabled && Reply.time-types.length > 0: ComboBox {
+                width: 140px;
+                model: Reply.time-types;
+                current-index <=> Reply.time-type;
+                selected => {
+                    self.clear-focus();
+                }
+            }
+        }
+
+        if Reply.status != "": Text {
+            text: Reply.status;
+            color: Reply.status-is-error ? #c42b1c : #808080;
+            wrap: word-wrap;
+        }
+
+        HorizontalLayout {
+            spacing: 8px;
+
+            Button {
+                text: "📎";
+                accessible-label: @tr("Attach");
+                clicked => {
+                    Reply.attach();
+                }
+            }
+
+            Button {
+                text: @tr("Discard");
+                enabled: !Reply.busy;
+                clicked => {
+                    Reply.discard();
+                }
+            }
+
+            Rectangle {
+                horizontal-stretch: 1;
+            }
+
+            SendButtons { }
+        }
+    }
+}

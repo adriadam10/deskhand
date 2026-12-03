@@ -1,0 +1,92 @@
+// The reply's markdown text: a multi-line TextInput in a ScrollView, like std-widgets' TextEdit (whose
+// textedit-base.slint it follows), but telling where the cursor is, which the `::` text modules need, and letting Rust
+// look at the clipboard first on Ctrl+V (an image or a file copied in the file manager becomes an attachment).
+import { ScrollView, Palette } from "std-widgets.slint";
+
+export component ReplyInput inherits Rectangle {
+    in-out property <string> text <=> input.text;
+    in property <string> placeholder;
+    // Byte offset of the cursor, and its position in this component's coordinates (for the suggestion popup).
+    out property <int> cursor: input.cursor-position-byte-offset;
+    out property <length> cursor-x;
+    out property <length> cursor-y;
+    out property <bool> has-focus: input.has-focus;
+    callback edited(text: string, cursor: int);
+    // Ctrl+V: Rust takes an image or copied files as attachments and answers true; otherwise the text is pasted.
+    callback paste-requested() -> bool;
+    // Keys the input does not handle itself (Ctrl+Enter, Esc, the arrows of the suggestion popup).
+    callback key(event: KeyEvent) -> EventResult;
+
+    public function set-cursor(offset: int) {
+        input.set-selection-offsets(offset, offset);
+    }
+
+    public function focus-text() {
+        input.focus();
+    }
+
+    forward-focus: input;
+    background: Palette.control-background;
+    border-radius: 4px;
+    border-width: 1px;
+    border-color: input.has-focus ? Palette.accent-background : Palette.border;
+
+    if root.text == "": Text {
+        x: 12px;
+        y: 10px;
+        text: root.placeholder;
+        color: #808080;
+    }
+
+    scroll := ScrollView {
+        x: 1px;
+        y: 1px;
+        width: parent.width - 2px;
+        height: parent.height - 2px;
+        content-width: self.visible-width;
+        content-height: max(self.visible-height, input.preferred-height + 20px);
+
+        input := TextInput {
+            x: 10px;
+            y: 10px;
+            width: parent.width - 20px;
+            single-line: false;
+            wrap: word-wrap;
+            color: Palette.foreground;
+            selection-background-color: Palette.selection-background;
+            selection-foreground-color: Palette.selection-foreground;
+            accessible-role: text-input;
+            accessible-label: root.placeholder;
+            accessible-value: self.text;
+            accessible-action-set-value(v) => {
+                self.text = v;
+                root.edited(v, self.cursor-position-byte-offset);
+            }
+
+            edited => {
+                root.edited(self.text, self.cursor-position-byte-offset);
+            }
+
+            cursor-position-changed(p) => {
+                root.cursor-x = p.x + self.x + scroll.content-x;
+                root.cursor-y = p.y + self.y + scroll.content-y;
+                // Keep the cursor visible, as TextEdit does.
+                if p.y + self.y + scroll.content-y < 0px {
+                    scroll.content-y = -(p.y + self.y) + 4px;
+                } else if p.y + self.y + scroll.content-y > scroll.visible-height - 24px {
+                    scroll.content-y = min(0px, scroll.visible-height - 24px - p.y - self.y);
+                }
+            }
+
+            key-pressed(event) => {
+                if event.modifiers.control && (event.text == "v" || event.text == "V") && !event.modifiers.shift {
+                    if !root.paste-requested() {
+                        self.paste();
+                    }
+                    return accept;
+                }
+                root.key(event)
+            }
+        }
+    }
+}

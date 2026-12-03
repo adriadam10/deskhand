@@ -1,0 +1,129 @@
+// State of the reply editor, shared by its components and filled by Rust (`src/reply/`), and the texts Rust
+// builds for it.
+import { Date, Time } from "std-widgets.slint";
+
+export global Reply {
+    // The ticket can be answered (it is open and the agent may change it).
+    in property <bool> available;
+    // The group has a sending address (email replies are possible) and the answered email has more than one
+    // address outside Zammad (reply all is offered).
+    in property <bool> can-email;
+    in property <bool> can-reply-all;
+    in-out property <bool> open;
+    // 0 email, 1 note, 2 call.
+    in-out property <int> kind;
+    in-out property <string> to;
+    in-out property <string> cc;
+    in property <bool> show-subject;
+    in-out property <string> subject;
+    // The markdown. Typing breaks the binding: Rust bumps `text-reset` after setting it (a draft, a text module).
+    in-out property <string> text;
+    in property <int> text-reset;
+    // Where Rust wants the cursor after a reset.
+    in property <int> reset-cursor;
+    in-out property <bool> preview;
+    in property <image> preview-image;
+    in property <length> preview-height;
+    in property <bool> has-signature;
+    in-out property <bool> signature;
+    in-out property <bool> internal;
+    in-out property <bool> incoming;
+    in property <bool> time-enabled;
+    in-out property <string> time;
+    in property <string> time-unit;
+    in property <[string]> time-types;
+    in-out property <int> time-type;
+    in property <[string]> attachments;
+    // `::` text modules matching what is typed, and the highlighted one.
+    in property <[string]> suggestions;
+    in-out property <int> suggestion;
+    // A colleague's shared draft for this ticket ("draft by Ana (03/12/2026 12:03)"), empty if none.
+    in property <string> shared-draft;
+    in property <string> status;
+    in property <bool> status-is-error;
+    in property <bool> busy;
+    in-out property <length> editor-height: 300px;
+
+    callback start(kind: int, all: bool);
+    callback edited(text: string, cursor: int);
+    callback suggestion-chosen(index: int);
+    callback paste-requested() -> bool;
+    callback attach();
+    callback remove-attachment(index: int);
+    callback toggle-preview();
+    // "send", "close", "pending:tomorrow", "pending:monday", "pending:week" or "pending:pick".
+    callback send(how: string);
+    callback pending-picked(date: Date, time: Time);
+    callback fold();
+    callback discard();
+    callback use-shared-draft();
+    callback height-changed();
+}
+
+// Reply texts Rust builds (statuses, the quote line, time units), translated here like `Texts`.
+export global ReplyTexts {
+    public pure function attach-title() -> string {
+        @tr("Attach files")
+    }
+
+    public pure function sending() -> string {
+        @tr("Sending…")
+    }
+
+    public pure function not-sent(error: string) -> string {
+        @tr("Not sent: {}", error)
+    }
+
+    public pure function no-recipient() -> string {
+        @tr("Add at least one recipient.")
+    }
+
+    public pure function empty() -> string {
+        @tr("Write something first.")
+    }
+
+    public pure function ask-time() -> string {
+        @tr("Zammad asks for the time spent: type it, or press Send again to send without it.")
+    }
+
+    public pure function bad-time() -> string {
+        @tr("The time must be a number.")
+    }
+
+    public pure function not-attached(name: string, error: string) -> string {
+        @tr("Could not attach {}: {}", name, error)
+    }
+
+    public pure function no-state(name: string) -> string {
+        @tr("This Zammad has no “{}” state.", name)
+    }
+
+    // First line of a quoted email.
+    public pure function wrote(date: string, name: string) -> string {
+        @tr("On {}, {} wrote:", date, name)
+    }
+
+    // "draft by Ana (03/12/2026 12:03)" on the button that loads it.
+    public pure function shared-draft(author: string, when: string) -> string {
+        @tr("Shared draft by {} ({})", author, when)
+    }
+
+    public pure function time-unit(unit: string, custom: string) -> string {
+        if unit == "minute" {
+            return @tr("minutes");
+        }
+        if unit == "hour" {
+            return @tr("hours");
+        }
+        if unit == "quarter" {
+            return @tr("quarter hours");
+        }
+        if unit == "day" {
+            return @tr("days");
+        }
+        if unit == "week" {
+            return @tr("weeks");
+        }
+        custom
+    }
+}

@@ -44,6 +44,26 @@ pub(super) fn client(app: &App) -> Option<Client> {
     app.client.lock().unwrap().clone()
 }
 
+/// The open ticket as the sidebar loaded it (customer, owner…), for the reply's placeholders.
+pub fn detail() -> Option<TicketDetail> {
+    SIDE.with(|s| s.borrow().as_ref().map(|s| s.detail.clone()))
+}
+
+/// Reloads the sidebar after something else changed the ticket (a reply that closed it).
+pub fn load_after_change(ui: &MainWindow, app: &Arc<App>, ticket_id: u64) {
+    load(ui, app, ticket_id);
+}
+
+/// A pending date shortcut ("tomorrow", "monday", "week") as Zammad's value, shared with the reply's Send menu.
+pub fn pending_shortcut(which: &str, now: &jiff::ZonedDateTime) -> Option<String> {
+    fields::shortcut(which, now)
+}
+
+/// A picked date and time as Zammad's datetime value.
+pub fn picked_datetime(date: &Date, time: &Time) -> Option<String> {
+    fields::picked("datetime", date, time)
+}
+
 pub(super) fn current_id() -> Option<u64> {
     SIDE.with(|s| s.borrow().as_ref().map(|s| s.form.ticket_id))
 }
