@@ -10,6 +10,7 @@ mod persist;
 pub mod recipients;
 mod send;
 mod shared;
+mod suggest;
 pub mod tags;
 pub mod text_modules;
 
@@ -38,14 +39,14 @@ pub fn wire(ui: &MainWindow, app: &Arc<App>) {
     on!(on_start, |ui, app, kind, all| editor::start(
         &ui, &app, kind, all
     ));
-    on!(on_edited, |ui, app, text, cursor| editor::edited(
+    on!(on_edited, |ui, app, text, cursor| suggest::edited(
         &ui,
         &app,
         &text,
         usize::try_from(cursor).unwrap_or_default()
     ));
     on!(on_suggestion_chosen, |ui, app, index| {
-        editor::suggestion_chosen(&ui, &app, usize::try_from(index).unwrap_or_default())
+        suggest::suggestion_chosen(&ui, &app, usize::try_from(index).unwrap_or_default())
     });
     on!(on_paste_requested, |ui, app| attach::paste_requested(&ui));
     on!(on_attach, |ui, app| {
